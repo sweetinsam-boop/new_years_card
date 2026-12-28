@@ -24,9 +24,10 @@ button{cursor:pointer;touch-action:manipulation}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* 16:9 무대. 위쪽이 접힌 카드라 위로 젖혀 연다 */
-main{--w:min(100vw,calc(calc(var(--vh)*100)*16/9));position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;perspective:2200px}
-.card{position:relative;width:var(--w);height:calc(var(--w)*9/16);transform:translateY(var(--up,calc(var(--vh)*-4.5))) scale(var(--s,.72));transform-style:preserve-3d;transition:transform 1.9s cubic-bezier(.6,.05,.2,1)}
-.open .card{--s:1;--up:0px;transition:none;animation:lift 3s both}
+/* --s, --up은 닫힌 카드의 크기와 자리. 단추와 덕담도 이 값으로 카드에 맞춘다 */
+main{--s:.92;--up:0px;--h:calc(var(--w)*9/16);--foot:calc(50% + var(--up) + var(--h)*var(--s)/2);--w:min(100vw,calc(calc(var(--vh)*100)*16/9));position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;perspective:2200px}
+.card{position:relative;width:var(--w);height:var(--h);transform:translateY(var(--up)) scale(var(--s));transform-style:preserve-3d;transition:transform 1.9s cubic-bezier(.6,.05,.2,1)}
+.open .card{transition:none;animation:lift 3s both}
 /* 여닫을 때 카드를 반으로 줄여 옮겨서, 젖혀지는 표지가 끝까지 화면 안에 보이게 한다 */
 main{--mid:translateY(25%) scale(.5);--turn:rotateX(158deg)}
 @keyframes lift{0%{transform:var(--from);animation-timing-function:ease-in-out}28%,55%{transform:var(--mid);animation-timing-function:cubic-bezier(.5,0,.2,1)}100%{transform:none}}
@@ -39,7 +40,7 @@ main{--mid:translateY(25%) scale(.5);--turn:rotateX(158deg)}
 @keyframes home{0%{opacity:1;transform:none}50%{opacity:0;transform:none}50.1%{opacity:0}100%{opacity:1}}
 @keyframes gone{0%,50%{visibility:visible;transform:none}50.1%,100%{visibility:hidden;transform:none}}
 @keyframes seen{0%,50%{visibility:hidden}50.1%,100%{visibility:visible}}
-.done .card{--s:.56;--up:calc(var(--vh)*-9);animation:shut 2.8s both}
+main.done{--s:.78;--up:calc(var(--vh)*-8)}.done .card{animation:shut 2.8s both}
 /* 다 열리면 입체 효과를 모두 걷어 낸다: 입체 겹 안의 영상은 창 크기에 따라 안 그려질 수 있다 */
 #stage.flat{perspective:none}.flat .card{animation:none;transform:none;transform-style:flat}.flat .inside{overflow:visible}
 .inside{position:absolute;top:0;right:0;bottom:0;left:0;background:#f5efe3 url(assets/still/still-0.jpg?v=3) 0 0/100% 100%;border-radius:8px;overflow:hidden;box-shadow:0 24px 60px #5a4a3055;transition:border-radius 1.9s}
@@ -60,28 +61,32 @@ main{--mid:translateY(25%) scale(.5);--turn:rotateX(158deg)}
 
 
 #to{top:72%;right:auto;bottom:auto;left:38%;width:50%;height:auto;text-align:center;font-weight:700;font-size:calc(var(--w)*.046);line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}#to.long{font-size:calc(var(--w)*.03)}
-.foot{position:absolute;left:50%;bottom:max(calc(var(--vh)*3.5),env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 32px));display:grid;justify-items:center;gap:6px;text-align:center;transition:opacity .4s,visibility 0s .4s}
-.open .foot{opacity:0;visibility:hidden}.done .foot{animation:late 3.1s both;gap:12px}@keyframes late{0%,74%{opacity:0;visibility:hidden}100%{opacity:1;visibility:visible}}
-.hint{margin:0;font-size:15px}.done .hint,#wish:empty{display:none}
-/* 낙관처럼 모서리가 고르지 않은 단추 */
-.seal{position:relative;min-height:48px;padding:0 30px;border:0;border-radius:11px 15px 9px 14px/14px 10px 15px 9px;background:var(--red);color:#fffaf0;font-size:19px;font-weight:700;letter-spacing:.12em;text-indent:.12em;white-space:nowrap}
-.seal::before,.seal::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border:2px solid var(--red);border-radius:inherit;opacity:0;pointer-events:none}
+.foot{position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;pointer-events:none;transition:opacity .4s,visibility 0s .4s}
+.open .foot{opacity:0;visibility:hidden}.done .foot{animation:late 3.1s both}@keyframes late{0%,74%{opacity:0;visibility:hidden}100%{opacity:1;visibility:visible}}
+/* 낙관 단추: 그림(seal.py)을 연하장 아래쪽에 겹친다. 가로는 해 아래(열기)와 빈 눈밭(닫기), 세로는 가운데 아래(열기)와 나무 밑동(닫기) */
+.seal{pointer-events:auto;position:absolute;z-index:3;height:var(--b);width:calc(var(--b)*1.6923);padding:0;border:0;border-radius:10px;background:none;color:var(--red);font-weight:700}
+.seal img{display:block;width:100%;height:100%}
+.seal:focus-visible{outline:3px solid var(--ink);outline-offset:0;box-shadow:0 0 0 6px #fffaf0}
+.seal::before,.seal::after{content:"";position:absolute;top:5%;right:4%;bottom:5%;left:4%;border:2px solid var(--red);border-radius:inherit;opacity:0;pointer-events:none}
+#open{--b:clamp(48px,calc(var(--w)*var(--s)*.062),76px);left:calc(50% - var(--w)*var(--s)*.19 - var(--b)*.846);top:calc(var(--foot) - var(--h)*var(--s)*.025 - var(--b))}
 .nudge #open{animation:bob 2.6s ease-in-out infinite}.nudge #open::before,.nudge #open::after{animation:spread 2.6s ease-out infinite}.nudge #open::after{animation-delay:.35s}
 @keyframes bob{0%,34%,100%{transform:none}9%{transform:translateY(-7px) scale(1.06)}18%{transform:none}25%{transform:translateY(-3px) scale(1.02)}}
 @keyframes spread{0%,8%{opacity:0;transform:none}16%{opacity:.75}75%,100%{opacity:0;transform:scale(1.42,1.95)}}
-#close{position:absolute;z-index:3;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));min-width:60px;min-height:44px;padding:0 10px;font-size:16px;background:#fffaf0;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink);opacity:0;visibility:hidden}
+#close{--b:clamp(46px,calc(var(--w)*.05),66px);left:calc(50% - var(--w)*.32 - var(--b)*.846);bottom:max(calc(50% - var(--h)/2 + var(--h)*.018),env(safe-area-inset-bottom));opacity:0;visibility:hidden}
 .stay #close{opacity:1;visibility:visible;transition:opacity .8s}
-#wish{text-wrap:balance;margin:0;font-size:19px;line-height:1.6;white-space:pre-line}
+.below{position:absolute;top:var(--foot);bottom:env(safe-area-inset-bottom);left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 32px));display:grid;align-content:center;text-align:center}#wish{text-wrap:balance;margin:0;font-size:19px;line-height:1.6;white-space:pre-line}
 /* 컴퓨터의 좁고 긴 창: 가로 카드 그대로, 폭에 맞춰 크게 */
-@media(orientation:portrait) and (pointer:fine){.card{--s:.92}.done .card{--s:.86;--up:calc(var(--vh)*-8)}}
+@media(orientation:portrait) and (pointer:fine){main.done{--s:.92}}
 /* 폰과 태블릿을 세로로 들었을 때만: 왼쪽이 접힌 9:16 카드 */
-@media(orientation:portrait) and (pointer:coarse){main{--w:min(100vw,calc(calc(var(--vh)*100)*9/16));--mid:translateX(25%) scale(.5);--turn:rotateY(-158deg)}.card{height:calc(var(--w)*16/9);--s:.7;--up:calc(var(--vh)*-4.5)}.done .card{--s:.5;--up:calc(var(--vh)*-12)}.inside{background-image:url(assets/still/still-p-0.jpg?v=3)}.cover{transform-origin:0 50%}.cover i{transform:rotateY(180deg) translateZ(1px);background:linear-gradient(90deg,#fbf6ea 15%,#c9b999)}
-.ink{left:.4444%;top:29.5%;width:77.7778%;height:21.25%}#to{top:85%;right:auto;bottom:auto;left:10%;width:80%;font-size:calc(var(--w)*.075)}#to.long{font-size:calc(var(--w)*.049)}}
-@media(max-height:560px){.foot{bottom:max(calc(var(--vh)*2.5),env(safe-area-inset-bottom))}.hint{display:none}.done .foot{gap:6px}.seal{min-height:44px}.card{--up:calc(var(--vh)*-5)}.done .card{--s:.42;--up:calc(var(--vh)*-25)}#wish{font-size:17px}}
-@media(prefers-reduced-motion:reduce){.open .card{animation:away 2s both}.done .card{animation:home 2s both}.open .cover{animation:gone 2s both}.done .cover{animation:seen 2s both}.cover>*{animation:none!important}.card,.inside{transition:none}.nudge #open,.nudge #open::before,.nudge #open::after{animation:none}.nudge #open{box-shadow:0 0 0 4px #f5efe3,0 0 0 7px var(--red)}#stage:not(.open) .inside>*{transition-delay:1s}}
+@media(orientation:portrait) and (pointer:coarse){main{--w:min(100vw,calc(calc(var(--vh)*100)*9/16));--h:calc(var(--w)*16/9);--mid:translateX(25%) scale(.5);--turn:rotateY(-158deg)}main.done{--s:.74;--up:calc(var(--vh)*-11)}#open{--b:clamp(48px,calc(var(--w)*.15),84px);left:calc(50% - var(--b)*.846)}#close{--b:clamp(44px,calc(var(--w)*.115),84px);left:auto;right:max(2px,calc(50% - var(--w)/2 - 8px));bottom:max(calc(50% - var(--h)/2 + 4px),env(safe-area-inset-bottom))}.inside{background-image:url(assets/still/still-p-0.jpg?v=3)}.cover{transform-origin:0 50%}.cover i{transform:rotateY(180deg) translateZ(1px);background:linear-gradient(90deg,#fbf6ea 15%,#c9b999)}
+.ink{left:.4444%;top:29.5%;width:77.7778%;height:21.25%}#to{top:76%;right:auto;bottom:auto;left:10%;width:80%;font-size:calc(var(--w)*.075)}#to.long{font-size:calc(var(--w)*.049)}}
+@media(max-height:560px){#open{left:calc(50% - var(--w)*var(--s)*.27 - var(--b)*.846)}main.done{--s:.68;--up:calc(var(--vh)*-13)}#wish{font-size:17px}}
+@media(orientation:portrait) and (pointer:coarse) and (max-aspect-ratio:1/2){main.done{--s:.84;--up:calc(var(--vh)*-8)}}
+@media(prefers-reduced-motion:reduce){.open .card{animation:away 2s both}.done .card{animation:home 2s both}.open .cover{animation:gone 2s both}.done .cover{animation:seen 2s both}.cover>*{animation:none!important}.card,.inside{transition:none}.nudge #open,.nudge #open::before,.nudge #open::after{animation:none}.nudge #open{box-shadow:0 0 0 3px #fffaf0,0 0 0 6px var(--red)}#stage:not(.open) .inside>*{transition-delay:1s}}
 /* 스크립트가 아예 돌지 않는 브라우저: 마지막 그림과 덕담만 보여 준다 */
 #basic{display:none;height:100%;padding:24px;text-align:center;overflow:auto}#basic img{display:block;width:100%;max-width:900px;margin:8vh auto 24px;border-radius:8px}
 .plain #stage{display:none}.plain #basic{display:block}
+
 </style>
 <noscript><style>#stage{display:none}#basic{display:block}</style></noscript>
 <script>window.onerror=function(){if(!window.cardReady)document.documentElement.className='plain'};</script>
@@ -103,11 +108,10 @@ main{--mid:translateY(25%) scale(.5);--turn:rotateX(158deg)}
     </div>
   </div>
   <div class="foot">
-    <p id="wish" aria-live="polite"></p>
-    <button class="seal" id="open" type="button" aria-label="연하장 열기">열기</button>
-    <p class="hint">열면 소리가 나와요.</p>
+    <div class="below"><p id="wish" aria-live="polite"></p></div>
+    <button class="seal" id="open" type="button" aria-label="연하장 열기, 소리가 나와요"><img src="assets/cover/seal-open.webp" alt="열기"></button>
   </div>
-  <button class="seal" id="close" type="button" aria-label="연하장 닫기">닫기</button>
+  <button class="seal" id="close" type="button" aria-label="연하장 닫기"><img src="assets/cover/seal-close.webp" alt="닫기"></button>
 </main>
 <script src="assets/draw/fx.js?v=4"></script>
 <script src="assets/draw/pictures.js?v=4"></script>
