@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>새해 연하장</title>
+<meta property="og:title" content="새해 연하장이 도착했어요">
+<meta property="og:description" content="감나무 너머로 새해 첫 해가 떠올라요. 눌러서 열어 보세요.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sweetinsam-boop.github.io/new_years_card/">
+<meta property="og:image" content="https://sweetinsam-boop.github.io/new_years_card/og.jpg?v=1">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="800">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--vh:1vh;--ground:#ded5c3;--ink:#2a2724;--red:#b8301f;--line:#2a272455}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(110% 90% at 50% 35%,#f1ebdd,var(--ground) 80%);color:var(--ink);font:17px/1.6 "Gowun Batang","Nanum Myeongjo",AppleMyungjo,serif;overflow:hidden;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* 16:9 무대. 위쪽이 접힌 카드라 위로 젖혀 연다 */
+main{--w:min(100vw,calc(calc(var(--vh)*100)*16/9));position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;perspective:2200px}
+.card{position:relative;width:var(--w);height:calc(var(--w)*9/16);transform:translateY(var(--up,calc(var(--vh)*-3))) scale(var(--s,.72));transform-style:preserve-3d;transition:transform 1.9s cubic-bezier(.6,.05,.2,1)}
+.open .card{--s:1;--up:0px;transition:none;animation:lift 3s both}
+/* 여닫을 때 카드를 반으로 줄여 옮겨서, 젖혀지는 표지가 끝까지 화면 안에 보이게 한다 */
+main{--mid:translateY(25%) scale(.5);--turn:rotateX(158deg)}
+@keyframes lift{0%{transform:var(--from);animation-timing-function:ease-in-out}28%,55%{transform:var(--mid);animation-timing-function:cubic-bezier(.5,0,.2,1)}100%{transform:none}}
+@keyframes turn{0%,8%{transform:none;visibility:visible;animation-timing-function:cubic-bezier(.45,.05,.35,1)}58%,78%{transform:var(--turn);visibility:visible}100%{transform:var(--turn);visibility:hidden}}
+@keyframes fade{0%,58%{opacity:1}78%,100%{opacity:0}}   /* 표지 전체를 흐리면 뒷면이 비쳐서 앞뒷면을 따로 흐린다 */
+@keyframes shut{0%{transform:none;animation-timing-function:ease-in-out}38%,62%{transform:var(--mid);animation-timing-function:ease-in-out}}
+@keyframes back{0%,22%{transform:var(--turn);animation-timing-function:cubic-bezier(.45,.05,.35,1)}72%,100%{transform:none}}
+@keyframes show{0%{opacity:0}22%,100%{opacity:1}}
+@keyframes away{0%{opacity:1;transform:var(--from)}50%{opacity:0;transform:var(--from)}50.1%{opacity:0;transform:none}100%{opacity:1;transform:none}}
+@keyframes home{0%{opacity:1;transform:none}50%{opacity:0;transform:none}50.1%{opacity:0}100%{opacity:1}}
+@keyframes gone{0%,50%{visibility:visible;transform:none}50.1%,100%{visibility:hidden;transform:none}}
+@keyframes seen{0%,50%{visibility:hidden}50.1%,100%{visibility:visible}}
+.done .card{--s:.56;--up:calc(var(--vh)*-16);animation:shut 2.8s both}
+/* 다 열리면 입체 효과를 모두 걷어 낸다: 입체 겹 안의 영상은 창 크기에 따라 안 그려질 수 있다 */
+#stage.flat{perspective:none}.flat .card{animation:none;transform:none;transform-style:flat}.flat .inside{overflow:visible}
+.inside{position:absolute;top:0;right:0;bottom:0;left:0;background:#f5efe3 url(still-0.jpg) 0 0/100% 100%;border-radius:8px;overflow:hidden;box-shadow:0 24px 60px #5a4a3055;transition:border-radius 1.9s}
+.open .inside{border-radius:0}
+#stage:not(.open) .inside>*{visibility:hidden;transition:visibility 0s 2s}
+.inside video,.inside img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}
+.inside img{opacity:0;transition:opacity 1.4s}.inside img.on{opacity:1}
+.ink{position:absolute;left:.875%;top:14.444%;width:40%;height:33.3333%;background-size:400% 600%;background-repeat:no-repeat;opacity:0;transition:opacity .8s;pointer-events:none}
+.cover{position:absolute;top:0;right:0;bottom:0;left:0;padding:0;border:0;background:none;transform-origin:50% 0;transform-style:preserve-3d}
+.open .cover{animation:turn 3s both}.done .cover{animation:back 2.8s both}
+.open .cover>*{animation:fade 3s both}.done .cover>*{animation:show 2.8s both}
+.cover>*{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;border-radius:8px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cover i{transform:rotateX(180deg) translateZ(1px);background:linear-gradient(#c9b999,#fbf6ea 85%);border:1px solid #8a765455}
+.cover picture{transform:translateZ(1px)}#to{transform:translateZ(2px)}   /* 표지와 속지가 같은 깊이에서 겹치지 않게 */
+.cover img{display:block;width:100%;height:100%;border-radius:8px}
+
+
+
+
+#to{top:72%;right:auto;bottom:auto;left:38%;width:50%;height:auto;text-align:center;font-weight:700;font-size:calc(var(--w)*.046);line-height:1.3;overflow-wrap:anywhere}
+#mute{position:absolute;right:2.2%;top:3.6%;width:44px;height:44px;border:0;border-radius:50%;background:#f5efe3cc;display:grid;place-items:center;opacity:0;transition:opacity .8s;pointer-events:none}
+.open #mute{opacity:1;pointer-events:auto}
+#mute svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#mute[aria-pressed=true] .on,#mute[aria-pressed=false] .off{display:none}
+.hint{position:absolute;left:0;right:0;bottom:max(calc(var(--vh)*5),env(safe-area-inset-bottom));padding:0 16px;text-align:center;margin:0;transition:opacity .5s;pointer-events:none}
+.open .hint,.done .hint{opacity:0}
+.after{position:absolute;left:50%;bottom:max(calc(var(--vh)*3),env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 32px));text-align:center;opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}
+.done .after{opacity:1;visibility:visible;transition:opacity .8s 2.3s,visibility 0s 2.3s}
+#wish{text-wrap:balance;margin:0 0 16px;min-height:3.2em;display:grid;place-items:center;font-size:19px;line-height:1.6;white-space:pre-line}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.row button,form button{min-height:48px;padding:6px 4px;font-size:16px;white-space:nowrap;border:1px solid var(--line);border-radius:8px;background:#fffaf0aa}
+.row button:hover,form button:hover{background:#fffaf0}
+.row .main,form .main{background:var(--red);border-color:var(--red);color:#fffaf0;font-weight:700}
+.row .main:hover,form .main:hover{background:#9c2719}
+dialog{width:min(400px,calc(100vw - 32px));border:1px solid var(--line);border-radius:12px;background:#f5efe3;color:var(--ink);padding:22px}
+dialog::backdrop{background:#2a272488}
+dialog label{display:block;margin-bottom:6px}
+dialog input{width:100%;min-height:48px;padding:8px 12px;font-size:17px;border:1px solid var(--line);border-radius:8px;background:#fffdf8}
+dialog .btns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:14px}
+#note{min-height:1.6em;margin:10px 0 0;font-size:15px;overflow-wrap:anywhere}
+/* 컴퓨터의 좁고 긴 창: 가로 카드 그대로, 폭에 맞춰 크게 */
+@media(orientation:portrait) and (pointer:fine){.card{--s:.92}.done .card{--s:.86;--up:calc(var(--vh)*-14)}}
+/* 폰과 태블릿을 세로로 들었을 때만: 왼쪽이 접힌 9:16 카드 */
+@media(orientation:portrait) and (pointer:coarse){main{--w:min(100vw,calc(calc(var(--vh)*100)*9/16));--mid:translateX(25%) scale(.5);--turn:rotateY(-158deg)}.card{height:calc(var(--w)*16/9);--s:.76;--up:calc(var(--vh)*-1)}.done .card{--s:.5;--up:calc(var(--vh)*-17)}.inside{background-image:url(still-p-0.jpg)}.cover{transform-origin:0 50%}.cover i{transform:rotateY(180deg) translateZ(1px);background:linear-gradient(90deg,#fbf6ea 15%,#c9b999)}
+.ink{left:.4444%;top:29.5%;width:77.7778%;height:21.25%}#to{top:85%;right:auto;bottom:auto;left:10%;width:80%;font-size:calc(var(--w)*.075)}#mute{right:4%;top:max(2.4%,env(safe-area-inset-top))}}
+@media(max-height:560px){.hint{bottom:max(calc(var(--vh)*2.5),env(safe-area-inset-bottom))}.card{--up:calc(var(--vh)*-5)}.done .card{--s:.42;--up:calc(var(--vh)*-25)}#wish{font-size:17px;margin-bottom:8px;min-height:3em}}
+@media(prefers-reduced-motion:reduce){.open .card{animation:away 2s both}.done .card{animation:home 2s both}.open .cover{animation:gone 2s both}.done .cover{animation:seen 2s both}.cover>*{animation:none!important}.card,.inside{transition:none}#stage:not(.open) .inside>*{transition-delay:1s}}
+/* 스크립트가 아예 돌지 않는 브라우저: 마지막 그림과 덕담만 보여 준다 */
+#basic{display:none;height:100%;padding:24px;text-align:center;overflow:auto}#basic img{display:block;width:100%;max-width:900px;margin:8vh auto 24px;border-radius:8px}
+.plain #stage{display:none}.plain #basic{display:block}
+</style>
+<noscript><style>#stage{display:none}#basic{display:block}</style></noscript>
+<script>window.onerror=function(){if(!window.cardReady)document.documentElement.className='plain'};</script>
+</head>
+<body>
+<div id="basic"><img src="still-4.jpg" alt="해가 뜬 마을에서 아이들이 연을 날리는 그림. 새해 복 많이 받으세요" loading="lazy"><p>변치 않는 마음으로 안부를 전합니다.<br>2027년에도 머무는 곳마다 따뜻한 햇살이 깃들길 바랍니다.</p></div>
+<main id="stage">
+  <div class="card">
+    <div class="inside">
+      <video id="film" playsinline webkit-playsinline preload="auto" aria-label="감나무 너머 먼 산에서 새해 첫 해가 떠오르는 수묵담채 애니메이션. 먹이 번지며 밤 마을이 드러나고, 아침이 오면 아이들이 연을 날린다"></video>
+      <div class="ink" id="ink" aria-hidden="true"></div>
+      <p class="sr" id="line" aria-live="polite"></p>
+      <button id="mute" type="button" aria-pressed="false" aria-label="소리 끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+    </div>
+    <button class="cover" id="cover" type="button" aria-label="연하장 열기">
+      <i></i>
+      <picture><source media="(orientation:portrait) and (pointer:coarse)" srcset="cover-p.jpg"><img src="cover.jpg" alt=""></picture>
+      <span id="to"></span>
+    </button>
+  </div>
+  <p class="hint" id="hint">카드를 눌러 열어 주세요. 소리가 나와요.</p>
+  <section class="after" aria-label="새해 덕담">
+    <p id="wish" aria-live="polite"></p>
+    <div class="row"><button id="again" type="button">다른 덕담 보기</button><button id="send" type="button" class="main">보내기</button></div>
+  </section>
+</main>
+<dialog id="dlg" aria-labelledby="dl">
+  <form id="form">
+    <label for="name" id="dl">받는 분 이름(비워 둬도 돼요)</label>
+    <input id="name" maxlength="20" autocomplete="off" placeholder="예: 어머니, 김 대리님">
+    <div class="btns"><button type="button" id="close">닫기</button><button class="main">연하장 보내기</button></div>
+    <p id="note" role="status"></p>
+  </form>
+</dialog>
+<script>
+{
+const $=i=>document.getElementById(i), stage=$('stage'), film=$('film'), imgs=()=>[...document.querySelectorAll('.inside img')];
+// 붓글씨 덕담: [해 뜨기 직전, 해 뜬 뒤]. 번져 나오는 24장을 이어 붙인 w{l|p}-{번호}{a|b}.webp를 영상 시각에 맞춰 넘긴다
+const WISHES=[['지난 계절이 새해를 다정히 밝히길 바랍니다.','올해는 마음속 작은 별 하나 꼭 만나는 해가 되시길.'],['자세히 보아야 예쁜 것들처럼,','소소한 기쁨으로 천천히 채워지는 아름다운 한 해 되시길 바랍니다.'],['겨울이 깊을수록 봄은 가깝습니다.','지난 고단함은 흘려보내고, 새해엔 온기 가득한 날들만 마주하시길 바랍니다.'],['지난 아쉬움이 새해의 단단한 밑거름이 되기를.','2027년, 내딛는 걸음마다 평온이 깃들길 바랍니다.'],['새해의 시작이 고요한 쉼표가 되어주길 바랍니다.','그 여백 속에서 다시 걸어갈 힘을 얻는 한 해 되시길.'],['새해는 아직 쓰이지 않은 깨끗한 노트입니다.','올 한 해 채워갈 문장마다 기쁨과 감사가 남기를 바랍니다.'],['변치 않는 마음으로 안부를 전합니다.','2027년에도 머무는 곳마다 따뜻한 햇살이 깃들길 바랍니다.']];
+const SHOW=[[10.9,15.2],[16.4,22.8],[24,99]];   // 나오는 때와 사라지기 시작하는 때(초)
+// 받는 이름은 주소의 # 뒤에만 있어 서버로 보내지지 않는다
+let to='';
+const readName=()=>{try{to=decodeURIComponent((location.hash.match(/to=([^&]*)/)||[])[1]||'').slice(0,20)}catch{to=''} $('to').textContent=to?`${to}께`:''};
+readName(); addEventListener('hashchange',readName);
+const still=matchMedia('(prefers-reduced-motion:reduce)'), port=matchMedia('(orientation:portrait) and (pointer:coarse)'), ink=$('ink');
+// 배경 음악은 영상 안에 들어 있어, 곡마다 영상이 하나씩 있다. 덕담과 따로 고르고, 열 때 끊기지 않게 닫혀 있는 동안 미리 정해 둔다
+const SONGS=[['kkachiya','까치야'],['taepyeong','태평가'],['baennorae','뱃노래'],['winter','겨울 2악장'],['godeureum','고드름']]; let song=Math.random()*SONGS.length|0;
+// 끝 장면은 두 가지: 해에 福이 찍히고 까치가 날아가거나, 복주머니가 떨어진다. 처음은 무작위, 다시 열면 다른 쪽
+const ENDS=[['','해 도장'],['-bag','복주머니']]; let end=Math.random()*2|0;
+const pre=()=>port.matches?'p':'l', src=()=>`film-${pre()}-${SONGS[song][0]}${ENDS[end][0]}.mp4`, pic=i=>`still-${port.matches?'p-':''}${i}${i===4?ENDS[end][0]:''}.jpg`;
+let timer=0,bag=[],slides=false,cur=-1,inks=[],part=-1;
+const text=i=>i<0?'':i===2?'새해 복 많이 받으세요':WISHES[cur][i];
+const label=i=>{ const s=text(i); if($('line').textContent!==s)$('line').textContent=s };
+// 일곱 개를 다 보여 주기 전에는 겹치지 않고, 새로 섞을 때도 바로 앞의 것은 피한다. 다음에 열 때도 이어지게 마지막 것을 적어 둔다
+const last=()=>{try{return +(localStorage.getItem('wish')??-1)}catch{return -1}};
+function pick(){ { if(!bag.length){const p=cur<0?last():cur; bag=WISHES.map((_,i)=>i); for(let i=6;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]} if(bag[6]===p)bag.unshift(bag.pop())} cur=bag.pop() } try{localStorage.setItem('wish',cur)}catch{} load() }
+function load(){ inks=['a','b'].map(k=>{const m=new Image;m.src=`w${pre()}-${cur+1}${k}.webp`;return m}); part=-1 }
+// k: 0~23번째 번짐 그림
+function draw(i,k){ if(i!==part){part=i;ink.style.backgroundImage=`url("${inks[i].src}")`} ink.style.backgroundPosition=`${k%4/3*100}% ${(k>>2)/5*100}%`; ink.style.opacity=1 }
+function scene(t){ const i=SHOW.findIndex(s=>t>=s[0]&&t<s[1]); label(i); if(i<0||i===2){ink.style.opacity=0;return} draw(i,Math.min(23,(t-SHOW[i][0])*10|0)) }
+function setFilm(){ if(film.getAttribute('src')!==src()){film.poster=pic(0);film.src=src()} }
+setFilm();
+// 앱 안 브라우저는 100vh가 들쭉날쭉해서 실제 높이를 재어 쓴다
+const fit=()=>document.documentElement.style.setProperty('--vh',innerHeight/100+'px'); fit(); addEventListener('resize',fit);
+document.querySelector('.card').addEventListener('animationend',e=>{if(e.target===e.currentTarget&&stage.classList.contains('open'))stage.classList.add('flat')});
+function finish(){ clearInterval(timer); film.pause(); label(-1); ink.style.opacity=0; stage.classList.remove('open','flat'); stage.classList.add('done'); $('cover').setAttribute('aria-label','연하장 다시 열기'); $('wish').textContent=WISHES[cur].join('\n'); $('again').focus({preventScroll:true}); song=Math.random()*SONGS.length|0; end^=1; film.preload='metadata'; setFilm() }   // 다음 영상은 다시 열 때 받는다
+// 움직임을 줄인 설정이거나 영상이 안 되면 멈춘 그림을 차례로 보여 준다
+function slideshow(){ if(slides||!stage.classList.contains('open'))return; slides=true; clearInterval(timer); film.pause(); imgs().forEach(m=>m.remove()); for(let i=4;i>0;i--){const m=new Image;m.src=pic(i);m.alt='';film.after(m)}
+  let k=0; const show=()=>{ if(k===4){finish();return} imgs().forEach((m,i)=>m.classList.toggle('on',i===k)); label(k-1); if(k===1||k===2)draw(k-1,23); else ink.style.opacity=0; k++ }; show(); timer=setInterval(show,5500) }
+const play=()=>{ const p=film.play(); if(p)p.catch(e=>{if(e.name==='AbortError')return;film.muted=true;mark();film.play().catch(slideshow)}) };
+function open(){ if(stage.classList.contains('open'))return; pick(); slides=false; clearInterval(timer); imgs().forEach(m=>m.classList.remove('on')); stage.style.setProperty('--from',getComputedStyle(document.querySelector('.card')).transform); stage.classList.remove('done'); stage.classList.add('open'); $('mute').focus({preventScroll:true}); label(-1);
+  if(still.matches||film.error){slideshow();return}
+  film.currentTime=0; play();
+  let at=0,since=Date.now();   // 영상이 12초 동안 나아가지 않으면 멈춘 그림으로 바꾼다
+  timer=setInterval(()=>{ const t=film.currentTime; if(t!==at||document.hidden){at=t;since=Date.now()} else if(Date.now()-since>12000){slideshow();return} scene(t) },50) }
+// 보는 중에 화면을 돌리면 그 방향 영상으로 바꿔 같은 때부터 잇는다
+const turned=()=>{ const t=film.currentTime, on=stage.classList.contains('open'); setFilm(); if(!on)return; load(); if(slides){slides=false;slideshow();return} film.addEventListener('loadedmetadata',()=>{film.currentTime=t;play()},{once:true}); film.load() };
+port.addEventListener?port.addEventListener('change',turned):port.addListener(turned);
+const mark=()=>{ $('mute').setAttribute('aria-pressed',film.muted); $('mute').setAttribute('aria-label',film.muted?'소리 켜기':'소리 끄기') };
+film.addEventListener('ended',()=>{if(!slides)finish()}); film.addEventListener('error',slideshow);
+// 영상을 전체 화면으로만 트는 앱 안 브라우저에서는 덕담이 가려지므로 멈춘 그림으로 바꾼다
+film.addEventListener('webkitbeginfullscreen',()=>{film.webkitExitFullscreen&&film.webkitExitFullscreen();slideshow()});
+$('cover').onclick=$('again').onclick=open; $('mute').onclick=()=>{film.muted=!film.muted;mark()};
+document.addEventListener('visibilitychange',()=>{ if(!stage.classList.contains('open')||slides)return; document.hidden?film.pause():film.play().catch(()=>{}) });
+$('send').onclick=()=>{$('note').textContent='';$('dlg').showModal?$('dlg').showModal():$('dlg').setAttribute('open','')}; $('close').onclick=()=>$('dlg').close?$('dlg').close():$('dlg').removeAttribute('open');
+// 안드로이드 앱 안 브라우저에는 공유 창이 없고 새 복사 방식이 막히기도 해서 예전 방식까지 차례로 써 본다
+async function copy(s){ try{await navigator.clipboard.writeText(s);return true}catch{} const a=document.createElement('textarea');a.value=s;a.setAttribute('readonly','');a.className='sr';$('form').append(a);a.select();a.setSelectionRange(0,s.length);let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok }
+$('form').onsubmit=async e=>{ e.preventDefault(); const n=$('name').value.trim(), url=location.href.split('#')[0]+(n?'#to='+encodeURIComponent(n):''), data={title:'새해 연하장',text:n?`${n}께 새해 연하장을 보냅니다.`:'새해 연하장을 보냅니다.',url};
+  if(navigator.share){ try{await navigator.share(data);$('note').textContent='보냈어요.';return}catch(x){if(x.name==='AbortError')return} }
+  $('note').textContent=await copy(url)?'링크를 복사했어요. 대화창에 붙여 넣어 보내세요.':'이 주소를 길게 눌러 복사하세요: '+url };
+window.cardReady=true;
+}
+</script>
+</body>
+</html>
