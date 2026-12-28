@@ -20,7 +20,7 @@ html,body{height:100%}
 body{margin:0;background:radial-gradient(110% 90% at 50% 35%,#f1ebdd,var(--ground) 80%);color:var(--ink);font:17px/1.6 "Gowun Batang","Nanum Myeongjo",AppleMyungjo,serif;overflow:hidden;word-break:keep-all;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}#inside{outline:0}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* 16:9 무대. 위쪽이 접힌 카드라 위로 젖혀 연다 */
@@ -60,10 +60,6 @@ main{--mid:translateY(25%) scale(.5);--turn:rotateX(158deg)}
 
 
 #to{top:72%;right:auto;bottom:auto;left:38%;width:50%;height:auto;text-align:center;font-weight:700;font-size:calc(var(--w)*.046);line-height:1.3;overflow-wrap:anywhere}
-#mute{position:absolute;right:2.2%;top:3.6%;width:44px;height:44px;border:0;border-radius:50%;background:#f5efe3cc;display:grid;place-items:center;opacity:0;transition:opacity .8s;pointer-events:none}
-.open #mute{opacity:1;pointer-events:auto}
-#mute svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#mute[aria-pressed=true] .on,#mute[aria-pressed=false] .off{display:none}
 .hint{position:absolute;left:0;right:0;bottom:max(calc(var(--vh)*5),env(safe-area-inset-bottom));padding:0 16px;text-align:center;margin:0;transition:opacity .5s;pointer-events:none}
 .open .hint,.done .hint{opacity:0}
 .after{position:absolute;left:50%;bottom:max(calc(var(--vh)*3),env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 32px));text-align:center;opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}
@@ -84,7 +80,7 @@ dialog .btns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:14px}
 @media(orientation:portrait) and (pointer:fine){.card{--s:.92}.done .card{--s:.86;--up:calc(var(--vh)*-14)}}
 /* 폰과 태블릿을 세로로 들었을 때만: 왼쪽이 접힌 9:16 카드 */
 @media(orientation:portrait) and (pointer:coarse){main{--w:min(100vw,calc(calc(var(--vh)*100)*9/16));--mid:translateX(25%) scale(.5);--turn:rotateY(-158deg)}.card{height:calc(var(--w)*16/9);--s:.76;--up:calc(var(--vh)*-1)}.done .card{--s:.5;--up:calc(var(--vh)*-17)}.inside{background-image:url(still-p-0.jpg)}.cover{transform-origin:0 50%}.cover i{transform:rotateY(180deg) translateZ(1px);background:linear-gradient(90deg,#fbf6ea 15%,#c9b999)}
-.ink{left:.4444%;top:29.5%;width:77.7778%;height:21.25%}#to{top:85%;right:auto;bottom:auto;left:10%;width:80%;font-size:calc(var(--w)*.075)}#mute{right:4%;top:max(2.4%,env(safe-area-inset-top))}}
+.ink{left:.4444%;top:29.5%;width:77.7778%;height:21.25%}#to{top:85%;right:auto;bottom:auto;left:10%;width:80%;font-size:calc(var(--w)*.075)}}
 @media(max-height:560px){.hint{bottom:max(calc(var(--vh)*2.5),env(safe-area-inset-bottom))}.card{--up:calc(var(--vh)*-5)}.done .card{--s:.42;--up:calc(var(--vh)*-25)}#wish{font-size:17px;margin-bottom:8px;min-height:3em}}
 @media(prefers-reduced-motion:reduce){.open .card{animation:away 2s both}.done .card{animation:home 2s both}.open .cover{animation:gone 2s both}.done .cover{animation:seen 2s both}.cover>*{animation:none!important}.card,.inside{transition:none}#stage:not(.open) .inside>*{transition-delay:1s}}
 /* 스크립트가 아예 돌지 않는 브라우저: 마지막 그림과 덕담만 보여 준다 */
@@ -98,11 +94,10 @@ dialog .btns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:14px}
 <div id="basic"><img src="still-4.jpg" alt="해가 뜬 마을에서 아이들이 연을 날리는 그림. 새해 복 많이 받으세요" loading="lazy"><p>변치 않는 마음으로 안부를 전합니다.<br>2027년에도 머무는 곳마다 따뜻한 햇살이 깃들길 바랍니다.</p></div>
 <main id="stage">
   <div class="card">
-    <div class="inside">
+    <div class="inside" id="inside" tabindex="-1">
       <video id="film" playsinline webkit-playsinline preload="auto" aria-label="감나무 너머 먼 산에서 새해 첫 해가 떠오르는 수묵담채 애니메이션. 먹이 번지며 밤 마을이 드러나고, 아침이 오면 아이들이 연을 날린다"></video>
       <div class="ink" id="ink" aria-hidden="true"></div>
       <p class="sr" id="line" aria-live="polite"></p>
-      <button id="mute" type="button" aria-pressed="false" aria-label="소리 끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
     </div>
     <button class="cover" id="cover" type="button" aria-label="연하장 열기">
       <i></i>
@@ -159,8 +154,8 @@ function finish(){ clearInterval(timer); film.pause(); label(-1); ink.style.opac
 // 움직임을 줄인 설정이거나 영상이 안 되면 멈춘 그림을 차례로 보여 준다
 function slideshow(){ if(slides||!stage.classList.contains('open'))return; slides=true; clearInterval(timer); film.pause(); imgs().forEach(m=>m.remove()); for(let i=4;i>0;i--){const m=new Image;m.src=pic(i);m.alt='';film.after(m)}
   let k=0; const show=()=>{ if(k===4){finish();return} imgs().forEach((m,i)=>m.classList.toggle('on',i===k)); label(k-1); if(k===1||k===2)draw(k-1,23); else ink.style.opacity=0; k++ }; show(); timer=setInterval(show,5500) }
-const play=()=>{ const p=film.play(); if(p)p.catch(e=>{if(e.name==='AbortError')return;film.muted=true;mark();film.play().catch(slideshow)}) };
-function open(){ if(stage.classList.contains('open'))return; pick(); slides=false; clearInterval(timer); imgs().forEach(m=>m.classList.remove('on')); stage.style.setProperty('--from',getComputedStyle(document.querySelector('.card')).transform); stage.classList.remove('done'); stage.classList.add('open'); $('mute').focus({preventScroll:true}); label(-1);
+const play=()=>{ const p=film.play(); if(p)p.catch(e=>{if(e.name==='AbortError')return;film.muted=true;film.play().catch(slideshow)}) };
+function open(){ if(stage.classList.contains('open'))return; pick(); slides=false; clearInterval(timer); imgs().forEach(m=>m.classList.remove('on')); stage.style.setProperty('--from',getComputedStyle(document.querySelector('.card')).transform); stage.classList.remove('done'); stage.classList.add('open'); $('inside').focus({preventScroll:true}); label(-1);
   if(still.matches||film.error){slideshow();return}
   film.currentTime=0; play();
   let at=0,since=Date.now();   // 영상이 12초 동안 나아가지 않으면 멈춘 그림으로 바꾼다
@@ -168,11 +163,12 @@ function open(){ if(stage.classList.contains('open'))return; pick(); slides=fals
 // 보는 중에 화면을 돌리면 그 방향 영상으로 바꿔 같은 때부터 잇는다
 const turned=()=>{ const t=film.currentTime, on=stage.classList.contains('open'); setFilm(); if(!on)return; load(); if(slides){slides=false;slideshow();return} film.addEventListener('loadedmetadata',()=>{film.currentTime=t;play()},{once:true}); film.load() };
 port.addEventListener?port.addEventListener('change',turned):port.addListener(turned);
-const mark=()=>{ $('mute').setAttribute('aria-pressed',film.muted); $('mute').setAttribute('aria-label',film.muted?'소리 켜기':'소리 끄기') };
 film.addEventListener('ended',()=>{if(!slides)finish()}); film.addEventListener('error',slideshow);
 // 영상을 전체 화면으로만 트는 앱 안 브라우저에서는 덕담이 가려지므로 멈춘 그림으로 바꾼다
 film.addEventListener('webkitbeginfullscreen',()=>{film.webkitExitFullscreen&&film.webkitExitFullscreen();slideshow()});
-$('cover').onclick=$('again').onclick=open; $('mute').onclick=()=>{film.muted=!film.muted;mark()};
+$('cover').onclick=$('again').onclick=open;
+// 소리 있는 재생이 막혀 무음으로 시작됐을 때만(표지를 여는 누름은 빼고), 화면을 누르거나 아무 키나 누르면 소리를 켠다
+for(const e of ['click','keydown'])stage.addEventListener(e,ev=>{ if(film.muted&&!slides&&!ev.target.closest('#cover')&&stage.classList.contains('open')){ film.muted=false; play() } });
 document.addEventListener('visibilitychange',()=>{ if(!stage.classList.contains('open')||slides)return; document.hidden?film.pause():film.play().catch(()=>{}) });
 $('send').onclick=()=>{$('note').textContent='';$('dlg').showModal?$('dlg').showModal():$('dlg').setAttribute('open','')}; $('close').onclick=()=>$('dlg').close?$('dlg').close():$('dlg').removeAttribute('open');
 // 안드로이드 앱 안 브라우저에는 공유 창이 없고 새 복사 방식이 막히기도 해서 예전 방식까지 차례로 써 본다
