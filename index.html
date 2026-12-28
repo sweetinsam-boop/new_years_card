@@ -25,7 +25,7 @@ button{cursor:pointer;touch-action:manipulation}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* 16:9 무대. 위쪽이 접힌 카드라 위로 젖혀 연다 */
 main{--w:min(100vw,calc(calc(var(--vh)*100)*16/9));position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;perspective:2200px}
-.card{position:relative;width:var(--w);height:calc(var(--w)*9/16);transform:translateY(var(--up,calc(var(--vh)*-3))) scale(var(--s,.72));transform-style:preserve-3d;transition:transform 1.9s cubic-bezier(.6,.05,.2,1)}
+.card{position:relative;width:var(--w);height:calc(var(--w)*9/16);transform:translateY(var(--up,calc(var(--vh)*-4.5))) scale(var(--s,.72));transform-style:preserve-3d;transition:transform 1.9s cubic-bezier(.6,.05,.2,1)}
 .open .card{--s:1;--up:0px;transition:none;animation:lift 3s both}
 /* 여닫을 때 카드를 반으로 줄여 옮겨서, 젖혀지는 표지가 끝까지 화면 안에 보이게 한다 */
 main{--mid:translateY(25%) scale(.5);--turn:rotateX(158deg)}
@@ -45,10 +45,10 @@ main{--mid:translateY(25%) scale(.5);--turn:rotateX(158deg)}
 .inside{position:absolute;top:0;right:0;bottom:0;left:0;background:#f5efe3 url(assets/still/still-0.jpg?v=3) 0 0/100% 100%;border-radius:8px;overflow:hidden;box-shadow:0 24px 60px #5a4a3055;transition:border-radius 1.9s}
 .open .inside{border-radius:0}
 #stage:not(.open) .inside>*{visibility:hidden;transition:visibility 0s 2s}
-.inside video,.inside canvas,.inside img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}#paint{opacity:0}#paint.on{opacity:1}
+.inside video,.inside canvas,.inside img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}#paint{opacity:0;z-index:1}.inside{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}#paint.on{opacity:1}
 .inside img{opacity:0;transition:opacity 1.4s}.inside img.on{opacity:1}
 .ink{position:absolute;left:.875%;top:14.444%;width:40%;height:33.3333%;background-size:400% 600%;background-repeat:no-repeat;opacity:0;transition:opacity .8s;pointer-events:none}
-.cover{position:absolute;top:0;right:0;bottom:0;left:0;padding:0;border:0;background:none;transform-origin:50% 0;transform-style:preserve-3d}
+.cover{position:absolute;top:0;right:0;bottom:0;left:0;transform-origin:50% 0;transform-style:preserve-3d}
 .open .cover{animation:turn 3s both}.done .cover{animation:back 2.8s both}
 .open .cover>*{animation:fade 3s both}.done .cover>*{animation:show 2.8s both}
 .cover>*{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;border-radius:8px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -60,18 +60,25 @@ main{--mid:translateY(25%) scale(.5);--turn:rotateX(158deg)}
 
 
 #to{top:72%;right:auto;bottom:auto;left:38%;width:50%;height:auto;text-align:center;font-weight:700;font-size:calc(var(--w)*.046);line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}#to.long{font-size:calc(var(--w)*.03)}
-.hint{position:absolute;left:0;right:0;bottom:max(calc(var(--vh)*5),env(safe-area-inset-bottom));padding:0 16px;text-align:center;margin:0;transition:opacity .5s;pointer-events:none}
-.open .hint,.done .hint{opacity:0}
-.after{position:absolute;left:50%;bottom:max(calc(var(--vh)*8),env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 32px));text-align:center;opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}
-.done .after{opacity:1;visibility:visible;transition:opacity .8s 2.3s,visibility 0s 2.3s}
-#wish{text-wrap:balance;margin:0;min-height:3.2em;display:grid;place-items:center;font-size:19px;line-height:1.6;white-space:pre-line}
+.foot{position:absolute;left:50%;bottom:max(calc(var(--vh)*3.5),env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 32px));display:grid;justify-items:center;gap:6px;text-align:center;transition:opacity .4s,visibility 0s .4s}
+.open .foot{opacity:0;visibility:hidden}.done .foot{animation:late 3.1s both;gap:12px}@keyframes late{0%,74%{opacity:0;visibility:hidden}100%{opacity:1;visibility:visible}}
+.hint{margin:0;font-size:15px}.done .hint,#wish:empty{display:none}
+/* 낙관처럼 모서리가 고르지 않은 단추 */
+.seal{position:relative;min-height:48px;padding:0 30px;border:0;border-radius:11px 15px 9px 14px/14px 10px 15px 9px;background:var(--red);color:#fffaf0;font-size:19px;font-weight:700;letter-spacing:.12em;text-indent:.12em;white-space:nowrap}
+.seal::before,.seal::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border:2px solid var(--red);border-radius:inherit;opacity:0;pointer-events:none}
+.nudge #open{animation:bob 2.6s ease-in-out infinite}.nudge #open::before,.nudge #open::after{animation:spread 2.6s ease-out infinite}.nudge #open::after{animation-delay:.35s}
+@keyframes bob{0%,34%,100%{transform:none}9%{transform:translateY(-7px) scale(1.06)}18%{transform:none}25%{transform:translateY(-3px) scale(1.02)}}
+@keyframes spread{0%,8%{opacity:0;transform:none}16%{opacity:.75}75%,100%{opacity:0;transform:scale(1.42,1.95)}}
+#close{position:absolute;z-index:3;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));min-width:60px;min-height:44px;padding:0 10px;font-size:16px;background:#fffaf0;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink);opacity:0;visibility:hidden}
+.stay #close{opacity:1;visibility:visible;transition:opacity .8s}
+#wish{text-wrap:balance;margin:0;font-size:19px;line-height:1.6;white-space:pre-line}
 /* 컴퓨터의 좁고 긴 창: 가로 카드 그대로, 폭에 맞춰 크게 */
 @media(orientation:portrait) and (pointer:fine){.card{--s:.92}.done .card{--s:.86;--up:calc(var(--vh)*-8)}}
 /* 폰과 태블릿을 세로로 들었을 때만: 왼쪽이 접힌 9:16 카드 */
-@media(orientation:portrait) and (pointer:coarse){main{--w:min(100vw,calc(calc(var(--vh)*100)*9/16));--mid:translateX(25%) scale(.5);--turn:rotateY(-158deg)}.card{height:calc(var(--w)*16/9);--s:.76;--up:calc(var(--vh)*-1)}.done .card{--s:.5;--up:calc(var(--vh)*-9)}.inside{background-image:url(assets/still/still-p-0.jpg?v=3)}.cover{transform-origin:0 50%}.cover i{transform:rotateY(180deg) translateZ(1px);background:linear-gradient(90deg,#fbf6ea 15%,#c9b999)}
+@media(orientation:portrait) and (pointer:coarse){main{--w:min(100vw,calc(calc(var(--vh)*100)*9/16));--mid:translateX(25%) scale(.5);--turn:rotateY(-158deg)}.card{height:calc(var(--w)*16/9);--s:.7;--up:calc(var(--vh)*-4.5)}.done .card{--s:.5;--up:calc(var(--vh)*-12)}.inside{background-image:url(assets/still/still-p-0.jpg?v=3)}.cover{transform-origin:0 50%}.cover i{transform:rotateY(180deg) translateZ(1px);background:linear-gradient(90deg,#fbf6ea 15%,#c9b999)}
 .ink{left:.4444%;top:29.5%;width:77.7778%;height:21.25%}#to{top:85%;right:auto;bottom:auto;left:10%;width:80%;font-size:calc(var(--w)*.075)}#to.long{font-size:calc(var(--w)*.049)}}
-@media(max-height:560px){.hint{bottom:max(calc(var(--vh)*2.5),env(safe-area-inset-bottom))}.card{--up:calc(var(--vh)*-5)}.done .card{--s:.42;--up:calc(var(--vh)*-25)}#wish{font-size:17px;margin-bottom:8px;min-height:3em}}
-@media(prefers-reduced-motion:reduce){.open .card{animation:away 2s both}.done .card{animation:home 2s both}.open .cover{animation:gone 2s both}.done .cover{animation:seen 2s both}.cover>*{animation:none!important}.card,.inside{transition:none}#stage:not(.open) .inside>*{transition-delay:1s}}
+@media(max-height:560px){.foot{bottom:max(calc(var(--vh)*2.5),env(safe-area-inset-bottom))}.hint{display:none}.done .foot{gap:6px}.seal{min-height:44px}.card{--up:calc(var(--vh)*-5)}.done .card{--s:.42;--up:calc(var(--vh)*-25)}#wish{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.open .card{animation:away 2s both}.done .card{animation:home 2s both}.open .cover{animation:gone 2s both}.done .cover{animation:seen 2s both}.cover>*{animation:none!important}.card,.inside{transition:none}.nudge #open,.nudge #open::before,.nudge #open::after{animation:none}.nudge #open{box-shadow:0 0 0 4px #f5efe3,0 0 0 7px var(--red)}#stage:not(.open) .inside>*{transition-delay:1s}}
 /* 스크립트가 아예 돌지 않는 브라우저: 마지막 그림과 덕담만 보여 준다 */
 #basic{display:none;height:100%;padding:24px;text-align:center;overflow:auto}#basic img{display:block;width:100%;max-width:900px;margin:8vh auto 24px;border-radius:8px}
 .plain #stage{display:none}.plain #basic{display:block}
@@ -89,19 +96,23 @@ main{--mid:translateY(25%) scale(.5);--turn:rotateX(158deg)}
       <div class="ink" id="ink" aria-hidden="true"></div>
       <p class="sr" id="line" aria-live="polite"></p>
     </div>
-    <button class="cover" id="cover" type="button" aria-label="연하장 열기">
+    <div class="cover" id="cover">
       <i></i>
       <picture><source media="(orientation:portrait) and (pointer:coarse)" srcset="assets/cover/cover-p.jpg?v=3"><img src="assets/cover/cover.jpg?v=3" alt=""></picture>
       <span id="to"></span>
-    </button>
+    </div>
   </div>
-  <p class="hint" id="hint">카드를 눌러 열어 주세요. 소리가 나와요.</p>
-  <section class="after" aria-label="새해 덕담">
+  <div class="foot">
     <p id="wish" aria-live="polite"></p>
-  </section>
+    <button class="seal" id="open" type="button" aria-label="연하장 열기">열기</button>
+    <p class="hint">열면 소리가 나와요.</p>
+  </div>
+  <button class="seal" id="close" type="button" aria-label="연하장 닫기">닫기</button>
 </main>
-<script src="assets/draw/pictures.js?v=3"></script>
-<script src="assets/draw/scene.js?v=3"></script>
+<script src="assets/draw/fx.js?v=4"></script>
+<script src="assets/draw/pictures.js?v=4"></script>
+<script src="assets/draw/scene.js?v=4"></script>
+<script src="assets/draw/painter.js?v=4"></script>
 <script>
 {
 const $=i=>document.getElementById(i), stage=$('stage'), film=$('film'), imgs=()=>[...document.querySelectorAll('.inside img')];
@@ -118,62 +129,84 @@ const SONGS=[['kkachiya','까치야'],['taepyeong','태평가'],['baennorae','�
 // 끝 장면은 두 가지: 해에 福이 찍히고 까치가 날아가거나, 복주머니가 떨어진다. 처음은 무작위, 다시 열면 다른 쪽
 const ENDS=[['','해 도장'],['-bag','복주머니']]; let end=Math.random()*2|0;
 const pre=()=>port.matches?'p':'l', src=()=>`${gpu?'assets/sound/':`assets/film/film-${pre()}-`}${SONGS[song][0]}${ENDS[end][0]}.mp4?v=3`, pic=i=>`assets/still/still-${port.matches?'p-':''}${i}${i===4?ENDS[end][0]:''}.jpg?v=3`;
+// 다 끝나면 닫기 단추를 누를 때까지 마지막 장면에 머문다(held)
+const LAST=29.95, NUDGE=5000; let held=false;
 // GPU판(gpu=true)은 그림을 브라우저가 그리고 film은 소리만 튼다. 영상판은 film이 다 튼다. 한 태그를 같이 써야 아이폰에서 도중에 바꿔도 소리가 이어진다
 const FAST=20;   // 한 장을 이보다 빨리(1/1000초) 그리면 GPU판. shortcut: 실제 기기 몇 대만 보고 정한 값, 끊긴다는 기기가 나오면 낮춘다
-let gpu=false,art=null,ready=null,speed=0,drawn=0,clock=0,before=0,late=0,frames=0,began=0;
+const REST=60000;   // 끝 장면에서 1분 동안 아무것도 누르지 않으면 그리기를 쉬어 기기가 뜨거워지지 않게 한다. 누르면 다시 움직인다
+let rest=0,gpu=false,art=null,hold=false,run=0,ready=null,speed=0,drawn=0,clock=0,before=0,late=0,frames=0,began=0;
 let timer=0,bag=[],slides=false,cur=-1,inks=[],part=-1;
 const text=i=>i<0?'':i===2?'새해 복 많이 받으세요':WISHES[cur][i];
 const label=i=>{ const s=text(i); if($('line').textContent!==s)$('line').textContent=s };
 // 일곱 개를 다 보여 주기 전에는 겹치지 않고, 새로 섞을 때도 바로 앞의 것은 피한다. 다음에 열 때도 이어지게 마지막 것을 적어 둔다
 const last=()=>{try{return +(localStorage.getItem('wish')??-1)}catch{return -1}};
 function pick(){ { if(!bag.length){const p=cur<0?last():cur; bag=WISHES.map((_,i)=>i); for(let i=6;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]} if(bag[6]===p)bag.unshift(bag.pop())} cur=bag.pop() } try{localStorage.setItem('wish',cur)}catch{} load() }
-function load(){ if(gpu){inks=[];ready=art.load(pre()).then(()=>art&&art.set(cur,end===1));ready.catch(()=>{})} else loadInk() }
+function load(){ if(art){ready=art.load(pre()).then(()=>art&&art.set(cur,end===1));ready.catch(()=>{})} if(gpu)inks=[];else loadInk() }
 function loadInk(){ inks=['a','b'].map(k=>{const m=new Image;m.src=`assets/words/w${pre()}-${cur+1}${k}.webp`;return m}); part=-1 }
 // k: 0~23번째 번짐 그림
 function draw(i,k){ if(i!==part){part=i;ink.style.backgroundImage=`url("${inks[i].src}")`} ink.style.backgroundPosition=`${k%4/3*100}% ${(k>>2)/5*100}%`; ink.style.opacity=1 }
 function scene(t){ const i=SHOW.findIndex(s=>t>=s[0]&&t<s[1]); label(i); if(gpu||i<0||i===2){ink.style.opacity=0;return} draw(i,Math.min(23,(t-SHOW[i][0])*10|0)) }
 function setFilm(){ if(film.getAttribute('src')!==src()){film.poster=pic(0);film.src=src()} }
-function fresh(){ const c=$('paint').cloneNode(); c.className=''; $('paint').replaceWith(c); art=new Scene(c,name=>`assets/draw/${name}?v=3`); art.onlost=()=>toFilm() }
-function drop(){ if(!art)return; const a=art; art=null; a.onlost=null; const x=a.gl&&a.gl.getExtension('WEBGL_lose_context'); x&&x.loseContext() }
+function fresh(make=c=>new Painter(c,name=>`assets/draw/${name}?v=4`)){ const c=$('paint').cloneNode(); c.className=''; $('paint').replaceWith(c); art=make(c); art.onlost=()=>{ if(gpu)toFilm('GPU 연결이 끊김',true); else{$('paint').classList.remove('on');drop()} } }
+function drop(){ if(!art)return; const a=art; art=null; a.onlost=null; a.lose() }
 // 표지가 떠 있는 동안 몇 장 그려 보고 고른다. 다 재기 전에 열면 GPU판으로 시작하고, 느리면 보는 중에 영상판으로 넘어간다
 async function decide(){ if(still.matches||!Scene.supported()){gpu=false;setFilm();return}
   if(!art)fresh(); const a=art; gpu=true; setFilm(); const shut=()=>a===art&&!stage.classList.contains('open');
-  try{ await a.load(pre()); if(!shut())return; await a.set(Math.max(cur,0),end===1); const ms=[],px=new Uint8Array(4);
-    for(let i=0;i<8;i++){ await new Promise(requestAnimationFrame); if(!shut())return; const from=performance.now(); a.draw(17+i*1.5); a.gl.readPixels(0,0,1,1,a.gl.RGBA,a.gl.UNSIGNED_BYTE,px); ms.push(performance.now()-from); if(i>1&&ms[i]>150)break }
-    speed=ms.slice(2).sort((x,y)=>x-y)[(ms.length-2)>>1]; if(speed>FAST)toFilm() }catch(e){ if(a===art)toFilm() } }
-// 영상판으로 넘어간다. 보는 중이면 같은 때부터 잇고, 영상이 나올 때까지는 마지막 그림을 그대로 둔다
-function toFilm(){ if(!gpu)return; gpu=false; if(!stage.classList.contains('open')||slides){drop();setFilm();return}
-  const t=film.currentTime; loadInk(); setFilm(); film.addEventListener('loadedmetadata',()=>{film.currentTime=t;play()},{once:true}); film.addEventListener('playing',()=>{$('paint').classList.remove('on');drop()},{once:true}); film.load() }
-// 1초에 30장까지 그린다. 느리면 그리는 크기를 두 번까지 줄이고, 그래도 느리면 영상판으로 넘어간다
-function paint(now){ if(!gpu||slides||!stage.classList.contains('open'))return; requestAnimationFrame(paint); const d=now-drawn; if(d<30)return; drawn=now;
-  if(film.paused)clock=film.currentTime; else{ clock+=Math.min(d,200)/1000; const gap=film.currentTime-clock; clock=Math.abs(gap)>.15?film.currentTime:clock+gap*.08 }
-  if(clock<before&&before-clock<.5)clock=before; before=clock; if(!art.draw(Math.min(clock,29.99)))return; $('paint').classList.add('on'); frames++; if(!began)began=now;
-  if(!film.paused&&frames>3){ late=Math.max(0,late+(d>46?1:-1)*Math.min(d,300)); if(late>1200){late=0; if(art.quality>.7)art.quality*=.8; else toFilm()} } }
+  try{ await a.load(pre()); if(!shut())return; await a.set(Math.max(cur,0),end===1); const ms=await a.measure([17,18.5,20,21.5,23,24.5,26,27.5]); if(!ms||!shut())return;
+    speed=ms.slice(2).sort((x,y)=>x-y)[(ms.length-2)>>1]; if(speed>FAST)toFilm() }catch(e){ if(a===art)toFilm('재료를 받지 못함',true) } }
+// 영상판으로 넘어간다. 보는 중이면 같은 때부터 잇고, 영상이 나올 때까지는 마지막 그림을 그대로 둔다. gone: GPU를 더 못 쓴다
+function toFilm(reason,gone){ if(!gpu)return; gpu=false; if(!stage.classList.contains('open')||slides){if(gone)drop();setFilm();return}
+  const t=film.currentTime; hold=true; loadInk(); setFilm(); film.addEventListener(held?'seeked':'playing',()=>{hold=false;if(gone||!art){$('paint').classList.remove('on');drop()}else go()},{once:true}); resume(t) }
+function go(){ const id=++run, next=now=>{ if(id===run&&step(now))requestAnimationFrame(next) }; requestAnimationFrame(next) }
+// 1초에 30장까지 그린다. GPU판은 화면 전체를, 영상판은 건드린 자리만 영상 위에 겹쳐 그리고 겹칠 것이 없으면 쉰다
+// 느리면 그리는 크기를 두 번까지 줄이고, 그래도 느리면 영상판으로 넘어간다
+function step(now){ if(!art||slides||!stage.classList.contains('open'))return false; const d=drawn?now-drawn:33; if(d<30||hold||art.busy)return true; drawn=now;
+  if(held){ rest+=d; if(gpu&&rest>REST)return false; if(gpu)clock+=Math.min(d,200)/1000; else{clock=LAST;art.age(Math.min(d,200)/1000)} } else if(film.paused)clock=film.currentTime; else{ clock+=Math.min(d,200)/1000; const gap=film.currentTime-clock; clock=Math.abs(gap)>.15?film.currentTime:clock+gap*.08 }
+  if(clock<before&&before-clock<.5)clock=before; before=clock; const t=held?clock:Math.min(clock,29.99), places=gpu?null:art.areas(t);
+  if(places&&!places.length){$('paint').classList.remove('on');return false}
+  if(!art.draw(t,places))return true; $('paint').classList.add('on'); frames++; if(!began)began=now;
+  if(places&&held&&art.calm(clock))return false;   // 다 가라앉았으면 그대로 두고 쉰다
+  if((held||!film.paused)&&frames>3){ late=Math.max(0,late+(d>46?1:-1)*Math.min(d,300)); if(late>1200){late=0; if(art.quality>.7||!gpu)art.quality=Math.max(.4,art.quality*.8); else if(!held)toFilm()} }
+  return true }
+// 건드리면 감이 떨어지고, 까치가 울고, 아이가 웃고, 해가 밝아지고, 글자가 반짝인다
+let ear=null; const heard={};
+function sound(kind,n){ const list=window.FX&&FX[kind]; if(!list)return; try{ ear=ear||new (window.AudioContext||window.webkitAudioContext)(); if(ear.state!=='running')ear.resume(); const k=kind+n%list.length;
+  heard[k]=heard[k]||new Promise((ok,no)=>{const s=atob(list[n%list.length].split(',')[1]);ear.decodeAudioData(Uint8Array.from(s,c=>c.charCodeAt(0)).buffer,ok,no)});
+  heard[k].then(b=>{const s=ear.createBufferSource();s.buffer=b;s.connect(ear.destination);s.start()}).catch(()=>{}) }catch{} }
+const spot=e=>{const b=$('inside').getBoundingClientRect();return[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height,gpu?clock:held?LAST:film.currentTime,24/b.width]};
+const awake=()=>art&&!slides&&!hold&&stage.classList.contains('open');
+$('inside').addEventListener('click',e=>{ if(!awake())return; const at=spot(e), hit=art.tap(...at); if(!hit)return; sound(...hit); const slept=rest>REST; rest=0; if(slept&&gpu){drawn=late=0;go()} if(!gpu){clock=before=at[2];drawn=late=0;go()} });
+$('inside').addEventListener('mousemove',e=>{ $('inside').style.cursor=awake()&&art.over(...spot(e))?'pointer':'' });
 decide();
 // 앱 안 브라우저는 100vh가 들쭉날쭉해서 실제 높이를 재어 쓴다
 const fit=()=>document.documentElement.style.setProperty('--vh',innerHeight/100+'px'); fit(); addEventListener('resize',fit);
 document.querySelector('.card').addEventListener('animationend',e=>{if(e.target===e.currentTarget&&stage.classList.contains('open'))stage.classList.add('flat')});
-function finish(){ clearInterval(timer); film.pause(); label(-1); ink.style.opacity=0; stage.classList.remove('open','flat'); stage.classList.add('done'); $('cover').setAttribute('aria-label','연하장 다시 열기'); $('wish').textContent=WISHES[cur].join('\n'); $('paint').classList.remove('on'); if(!gpu)drop(); $('cover').focus({preventScroll:true}); song=Math.random()*SONGS.length|0; end^=1; film.preload=gpu?'auto':'metadata'; setFilm() }   // 다음 영상은 다시 열 때 받는다
+function stay(){ if(held)return; held=true; clearInterval(timer); film.pause(); label(2); stage.classList.add('stay'); $('close').focus({preventScroll:true}) }
+function finish(){ held=false; clearInterval(timer); film.pause(); label(-1); stage.classList.remove('open','flat','stay'); stage.classList.add('done'); $('wish').textContent=WISHES[cur].join('\n'); song=Math.random()*SONGS.length|0; end^=1;
+  setTimeout(()=>{ if(stage.classList.contains('open'))return; $('paint').classList.remove('on'); ink.style.opacity=0; film.preload=gpu?'auto':'metadata'; setFilm(); $('open').focus({preventScroll:true}) },2900) }   // 다 닫힐 때까지 보던 장면을 둔다. 다음 영상은 다시 열 때 받는다
 // 움직임을 줄인 설정이거나 영상이 안 되면 멈춘 그림을 차례로 보여 준다
 function slideshow(){ if(slides||!stage.classList.contains('open'))return; slides=true; $('paint').classList.remove('on'); if(!inks.length)loadInk(); clearInterval(timer); film.pause(); imgs().forEach(m=>m.remove()); for(let i=4;i>0;i--){const m=new Image;m.src=pic(i);m.alt='';film.after(m)}
-  let k=0; const show=()=>{ if(k===4){finish();return} imgs().forEach((m,i)=>m.classList.toggle('on',i===k)); label(k-1); if(k===1||k===2)draw(k-1,23); else ink.style.opacity=0; k++ }; show(); timer=setInterval(show,5500) }
+  let k=held?3:0; const show=()=>{ if(k===4){stay();return} imgs().forEach((m,i)=>m.classList.toggle('on',i===k)); label(k-1); if(k===1||k===2)draw(k-1,23); else ink.style.opacity=0; k++ }; show(); timer=setInterval(show,5500) }
 const play=()=>{ const p=film.play(); if(p)p.catch(e=>{if(e.name==='AbortError')return;film.muted=true;film.play().catch(slideshow)}) };
-function open(){ if(stage.classList.contains('open'))return; pick(); slides=false; clearInterval(timer); imgs().forEach(m=>m.classList.remove('on')); stage.style.setProperty('--from',getComputedStyle(document.querySelector('.card')).transform); stage.classList.remove('done'); stage.classList.add('open'); $('inside').focus({preventScroll:true}); label(-1);
+function open(){ if(stage.classList.contains('open'))return; held=false; clearTimeout(nudge); stage.classList.remove('nudge'); $('paint').classList.remove('on'); ink.style.opacity=0; setFilm(); pick(); slides=false; clearInterval(timer); imgs().forEach(m=>m.classList.remove('on')); stage.style.setProperty('--from',getComputedStyle(document.querySelector('.card')).transform); stage.classList.remove('done'); stage.classList.add('open'); $('inside').focus({preventScroll:true}); label(-1);
   if(still.matches||film.error){slideshow();return}
   film.currentTime=0; play();
-  if(gpu){ clock=before=drawn=late=frames=began=0; let set=false; const go=ready; go.then(()=>{if(go!==ready||!gpu)return;set=true;if(film.paused)play();requestAnimationFrame(paint)},()=>toFilm()); setTimeout(()=>{if(!set&&gpu&&!slides)film.pause()},60) }   // 재료가 늦으면 소리도 기다린다
+  hold=false; art&&art.stop(); clock=before=drawn=late=frames=began=rest=0; if(gpu){ let set=false; const mine=ready; mine.then(()=>{if(mine!==ready||!gpu)return;set=true;if(film.paused)play();go()},()=>toFilm('재료를 받지 못함',true)); setTimeout(()=>{if(!set&&gpu&&!slides)film.pause()},60) }   // 재료가 늦으면 소리도 기다린다
   let at=0,since=Date.now();   // 영상이 12초 동안 나아가지 않으면 멈춘 그림으로 바꾼다
   timer=setInterval(()=>{ const t=film.currentTime; if(t!==at||document.hidden){at=t;since=Date.now()} else if(Date.now()-since>12000){slideshow();return} scene(t) },50) }
 // 보는 중에 화면을 돌리면 그 방향 영상으로 바꿔 같은 때부터 잇는다
-const turned=()=>{ if(gpu){ art.load(pre()).catch(()=>{}); if(!stage.classList.contains('open'))return; load(); if(slides){slides=false;slideshow();return} ready.catch(()=>toFilm()); return } const t=film.currentTime, on=stage.classList.contains('open'); setFilm(); if(!on)return; load(); if(slides){slides=false;slideshow();return} film.addEventListener('loadedmetadata',()=>{film.currentTime=t;play()},{once:true}); film.load() };
+const resume=t=>{ if(held)film.poster=pic(4); film.addEventListener('loadedmetadata',()=>{film.currentTime=held?LAST:t;held||play()},{once:true}); film.load() };
+const turned=()=>{ if(gpu){ art.load(pre()).catch(()=>{}); if(!stage.classList.contains('open'))return; load(); if(slides){slides=false;slideshow();return} ready.catch(()=>toFilm('재료를 받지 못함',true)); return } if(art&&!stage.classList.contains('open'))art.load(pre()).catch(()=>{}); const on=stage.classList.contains('open'), t=film.currentTime; setFilm(); if(!on)return; load(); if(slides){slides=false;slideshow();return} resume(t) };
 port.addEventListener?port.addEventListener('change',turned):port.addListener(turned);
-film.addEventListener('ended',()=>{if(!slides)finish()}); film.addEventListener('error',slideshow);
+film.addEventListener('ended',()=>{if(!slides)stay()}); film.addEventListener('error',slideshow);
 // 영상을 전체 화면으로만 트는 앱 안 브라우저에서는 덕담이 가려지므로 멈춘 그림으로 바꾼다
 film.addEventListener('webkitbeginfullscreen',()=>{film.webkitExitFullscreen&&film.webkitExitFullscreen();slideshow()});
-$('cover').onclick=open;
-// 소리 있는 재생이 막혀 무음으로 시작됐을 때만(표지를 여는 누름은 빼고), 화면을 누르거나 아무 키나 누르면 소리를 켠다
-for(const e of ['click','keydown'])stage.addEventListener(e,ev=>{ if(film.muted&&!slides&&!ev.target.closest('#cover')&&stage.classList.contains('open')){ film.muted=false; play() } });
-document.addEventListener('visibilitychange',()=>{ if(!stage.classList.contains('open')||slides)return; document.hidden?film.pause():film.play().catch(()=>{}) });
+$('open').onclick=open; $('close').onclick=finish;
+// 표지에서 5초 동안 열지 않거나 단추 아닌 표지를 누르면 열기 단추가 들썩이며 번진다
+const beckon=()=>{ if(!stage.classList.contains('open'))stage.classList.add('nudge') }, nudge=setTimeout(beckon,NUDGE); $('cover').onclick=beckon;
+// 소리 있는 재생이 막혀 무음으로 시작됐을 때만(여는 누름은 빼고), 화면을 누르거나 아무 키나 누르면 소리를 켠다
+for(const e of ['click','keydown'])stage.addEventListener(e,ev=>{ if(film.muted&&!slides&&!held&&!ev.target.closest('.seal')&&stage.classList.contains('open')){ film.muted=false; play() } });
+document.addEventListener('visibilitychange',()=>{ if(!stage.classList.contains('open')||slides||held)return; document.hidden?film.pause():film.play().catch(()=>{}) });
 window.cardReady=true;
 }
 </script>
