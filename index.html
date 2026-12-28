@@ -8,7 +8,7 @@
 <meta property="og:description" content="감나무 너머로 새해 첫 해가 떠올라요. 눌러서 열어 보세요.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sweetinsam-boop.github.io/new_years_card/">
-<meta property="og:image" content="https://sweetinsam-boop.github.io/new_years_card/og.jpg?v=1">
+<meta property="og:image" content="https://sweetinsam-boop.github.io/new_years_card/assets/cover/og.jpg?v=1">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="800">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,7 +42,7 @@ main{--mid:translateY(25%) scale(.5);--turn:rotateX(158deg)}
 .done .card{--s:.56;--up:calc(var(--vh)*-16);animation:shut 2.8s both}
 /* 다 열리면 입체 효과를 모두 걷어 낸다: 입체 겹 안의 영상은 창 크기에 따라 안 그려질 수 있다 */
 #stage.flat{perspective:none}.flat .card{animation:none;transform:none;transform-style:flat}.flat .inside{overflow:visible}
-.inside{position:absolute;top:0;right:0;bottom:0;left:0;background:#f5efe3 url(still-0.jpg) 0 0/100% 100%;border-radius:8px;overflow:hidden;box-shadow:0 24px 60px #5a4a3055;transition:border-radius 1.9s}
+.inside{position:absolute;top:0;right:0;bottom:0;left:0;background:#f5efe3 url(assets/still/still-0.jpg) 0 0/100% 100%;border-radius:8px;overflow:hidden;box-shadow:0 24px 60px #5a4a3055;transition:border-radius 1.9s}
 .open .inside{border-radius:0}
 #stage:not(.open) .inside>*{visibility:hidden;transition:visibility 0s 2s}
 .inside video,.inside img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}
@@ -79,7 +79,7 @@ dialog .btns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:14px}
 /* 컴퓨터의 좁고 긴 창: 가로 카드 그대로, 폭에 맞춰 크게 */
 @media(orientation:portrait) and (pointer:fine){.card{--s:.92}.done .card{--s:.86;--up:calc(var(--vh)*-14)}}
 /* 폰과 태블릿을 세로로 들었을 때만: 왼쪽이 접힌 9:16 카드 */
-@media(orientation:portrait) and (pointer:coarse){main{--w:min(100vw,calc(calc(var(--vh)*100)*9/16));--mid:translateX(25%) scale(.5);--turn:rotateY(-158deg)}.card{height:calc(var(--w)*16/9);--s:.76;--up:calc(var(--vh)*-1)}.done .card{--s:.5;--up:calc(var(--vh)*-17)}.inside{background-image:url(still-p-0.jpg)}.cover{transform-origin:0 50%}.cover i{transform:rotateY(180deg) translateZ(1px);background:linear-gradient(90deg,#fbf6ea 15%,#c9b999)}
+@media(orientation:portrait) and (pointer:coarse){main{--w:min(100vw,calc(calc(var(--vh)*100)*9/16));--mid:translateX(25%) scale(.5);--turn:rotateY(-158deg)}.card{height:calc(var(--w)*16/9);--s:.76;--up:calc(var(--vh)*-1)}.done .card{--s:.5;--up:calc(var(--vh)*-17)}.inside{background-image:url(assets/still/still-p-0.jpg)}.cover{transform-origin:0 50%}.cover i{transform:rotateY(180deg) translateZ(1px);background:linear-gradient(90deg,#fbf6ea 15%,#c9b999)}
 .ink{left:.4444%;top:29.5%;width:77.7778%;height:21.25%}#to{top:85%;right:auto;bottom:auto;left:10%;width:80%;font-size:calc(var(--w)*.075)}}
 @media(max-height:560px){.hint{bottom:max(calc(var(--vh)*2.5),env(safe-area-inset-bottom))}.card{--up:calc(var(--vh)*-5)}.done .card{--s:.42;--up:calc(var(--vh)*-25)}#wish{font-size:17px;margin-bottom:8px;min-height:3em}}
 @media(prefers-reduced-motion:reduce){.open .card{animation:away 2s both}.done .card{animation:home 2s both}.open .cover{animation:gone 2s both}.done .cover{animation:seen 2s both}.cover>*{animation:none!important}.card,.inside{transition:none}#stage:not(.open) .inside>*{transition-delay:1s}}
@@ -91,7 +91,7 @@ dialog .btns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:14px}
 <script>window.onerror=function(){if(!window.cardReady)document.documentElement.className='plain'};</script>
 </head>
 <body>
-<div id="basic"><img src="still-4.jpg" alt="해가 뜬 마을에서 아이들이 연을 날리는 그림. 새해 복 많이 받으세요" loading="lazy"><p>변치 않는 마음으로 안부를 전합니다.<br>2027년에도 머무는 곳마다 따뜻한 햇살이 깃들길 바랍니다.</p></div>
+<div id="basic"><img src="assets/still/still-4.jpg" alt="해가 뜬 마을에서 아이들이 연을 날리는 그림. 새해 복 많이 받으세요" loading="lazy"><p>변치 않는 마음으로 안부를 전합니다.<br>2027년에도 머무는 곳마다 따뜻한 햇살이 깃들길 바랍니다.</p></div>
 <main id="stage">
   <div class="card">
     <div class="inside" id="inside" tabindex="-1">
@@ -101,7 +101,7 @@ dialog .btns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:14px}
     </div>
     <button class="cover" id="cover" type="button" aria-label="연하장 열기">
       <i></i>
-      <picture><source media="(orientation:portrait) and (pointer:coarse)" srcset="cover-p.jpg"><img src="cover.jpg" alt=""></picture>
+      <picture><source media="(orientation:portrait) and (pointer:coarse)" srcset="assets/cover/cover-p.jpg"><img src="assets/cover/cover.jpg" alt=""></picture>
       <span id="to"></span>
     </button>
   </div>
@@ -134,14 +134,14 @@ const still=matchMedia('(prefers-reduced-motion:reduce)'), port=matchMedia('(ori
 const SONGS=[['kkachiya','까치야'],['taepyeong','태평가'],['baennorae','뱃노래'],['winter','겨울 2악장'],['godeureum','고드름']]; let song=Math.random()*SONGS.length|0;
 // 끝 장면은 두 가지: 해에 福이 찍히고 까치가 날아가거나, 복주머니가 떨어진다. 처음은 무작위, 다시 열면 다른 쪽
 const ENDS=[['','해 도장'],['-bag','복주머니']]; let end=Math.random()*2|0;
-const pre=()=>port.matches?'p':'l', src=()=>`film-${pre()}-${SONGS[song][0]}${ENDS[end][0]}.mp4`, pic=i=>`still-${port.matches?'p-':''}${i}${i===4?ENDS[end][0]:''}.jpg`;
+const pre=()=>port.matches?'p':'l', src=()=>`assets/film/film-${pre()}-${SONGS[song][0]}${ENDS[end][0]}.mp4`, pic=i=>`assets/still/still-${port.matches?'p-':''}${i}${i===4?ENDS[end][0]:''}.jpg`;
 let timer=0,bag=[],slides=false,cur=-1,inks=[],part=-1;
 const text=i=>i<0?'':i===2?'새해 복 많이 받으세요':WISHES[cur][i];
 const label=i=>{ const s=text(i); if($('line').textContent!==s)$('line').textContent=s };
 // 일곱 개를 다 보여 주기 전에는 겹치지 않고, 새로 섞을 때도 바로 앞의 것은 피한다. 다음에 열 때도 이어지게 마지막 것을 적어 둔다
 const last=()=>{try{return +(localStorage.getItem('wish')??-1)}catch{return -1}};
 function pick(){ { if(!bag.length){const p=cur<0?last():cur; bag=WISHES.map((_,i)=>i); for(let i=6;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]} if(bag[6]===p)bag.unshift(bag.pop())} cur=bag.pop() } try{localStorage.setItem('wish',cur)}catch{} load() }
-function load(){ inks=['a','b'].map(k=>{const m=new Image;m.src=`w${pre()}-${cur+1}${k}.webp`;return m}); part=-1 }
+function load(){ inks=['a','b'].map(k=>{const m=new Image;m.src=`assets/words/w${pre()}-${cur+1}${k}.webp`;return m}); part=-1 }
 // k: 0~23번째 번짐 그림
 function draw(i,k){ if(i!==part){part=i;ink.style.backgroundImage=`url("${inks[i].src}")`} ink.style.backgroundPosition=`${k%4/3*100}% ${(k>>2)/5*100}%`; ink.style.opacity=1 }
 function scene(t){ const i=SHOW.findIndex(s=>t>=s[0]&&t<s[1]); label(i); if(i<0||i===2){ink.style.opacity=0;return} draw(i,Math.min(23,(t-SHOW[i][0])*10|0)) }
