@@ -86,7 +86,7 @@ main.done{--s:.78;--up:calc(var(--vh)*-8)}.done .card{animation:shut 2.8s both}
 @media(prefers-reduced-motion:reduce){.open .card{animation:away 2s both}.done .card{animation:home 2s both}.open .cover{animation:gone 2s both}.done .cover{animation:seen 2s both}.cover>*{animation:none!important}.card,.inside{transition:none}.nudge #open,.nudge #open::before,.nudge #open::after{animation:none}.nudge #open{box-shadow:0 0 0 3px #fffaf0,0 0 0 6px var(--red)}#stage:not(.open) .inside>*{transition-delay:1s}}
 /* 아이폰 가로: 보이지 않는 아래쪽을 길게 두어, 쓸어 올리면 브라우저 막대가 줄어들게 한다. 그림은 화면을 따라온다(fixed로 화면을 다 덮으면 막대가 줄지 않을 수 있어 sticky로 둔다) */
 .swipe,.swipe body{height:auto;overflow:visible}.swipe body{min-height:300vh;min-height:300lvh;background:var(--ground)}.swipe main{position:sticky;height:calc(var(--vh)*100);background:radial-gradient(110% 90% at 50% 35%,#f1ebdd,var(--ground) 80%)}
-#tip{display:none;position:absolute;left:calc(50% - var(--w)*var(--s)*.46);top:calc(50% + var(--up) - var(--h)*var(--s)*.45);margin:0;font-size:15px;font-weight:700}.swipe:not(.tall) #tip{display:block}
+#tip{display:none;position:absolute;z-index:3;top:0;bottom:0;left:env(safe-area-inset-left);width:calc(50vw - var(--w)/2 - env(safe-area-inset-left));place-content:center;margin:0;font-size:14px;line-height:1.5;font-weight:700;text-align:center;white-space:pre;pointer-events:none}.swipe:not(.tall):not(.slid) #tip{display:grid}   /* 그림 왼쪽 빈자리. 한 번 쓸어 올리면 사라진다 */
 /* 스크립트가 아예 돌지 않는 브라우저: 마지막 그림과 덕담만 보여 준다 */
 #basic{display:none;height:100%;padding:24px;text-align:center;overflow:auto}#basic img{display:block;width:100%;max-width:900px;margin:8vh auto 24px;border-radius:8px}
 .plain #stage{display:none}.plain #basic{display:block}
@@ -112,10 +112,14 @@ main.done{--s:.78;--up:calc(var(--vh)*-8)}.done .card{animation:shut 2.8s both}
     </div>
   </div>
   <div class="foot">
-    <p id="tip">↑ 쓸어 올리면 그림이 커져요</p>
     <div class="below"><p id="wish" aria-live="polite"></p></div>
     <button class="seal" id="open" type="button" aria-label="연하장 열기, 소리가 나와요"><img src="../assets/cover/seal-open.webp" alt="열기"></button>
   </div>
+  <p id="tip">↑
+쓸어
+올리면
+그림이
+커져요</p>
   <button class="seal" id="close" type="button" aria-label="연하장 닫기"><img src="../assets/cover/seal-close.webp" alt="닫기"></button>
 </main>
 <script src="../assets/draw/fx.js?v=4"></script>
@@ -192,7 +196,8 @@ const root=document.documentElement, fit=()=>{ root.style.setProperty('--vh',inn
 // 아이폰은 영상 말고는 전체 화면이 안 된다(WebKit 버그 206854). 가로로 들었을 때 막대가 있으면 쓸어 올려 줄이게 한다. 앱 안 브라우저와 틀 안에서는 줄어들 막대가 없다
 const iphone=/iPhone|iPod/.test(navigator.userAgent)&&/Safari\//.test(navigator.userAgent)&&!/KAKAOTALK/i.test(navigator.userAgent)&&self===top;
 const most=document.createElement('div'); most.style.cssText='position:absolute;top:0;width:0;height:100lvh;visibility:hidden'; document.body.append(most);   // 막대가 가장 작을 때의 높이
-function bars(){ if(!iphone)return; const on=matchMedia('(orientation:landscape)').matches, was=root.classList.contains('swipe'); root.classList.toggle('swipe',on); root.classList.toggle('tall',most.offsetHeight-innerHeight<8); if(was&&!on)scrollTo(0,0) }
+function bars(){ if(!iphone)return; const on=matchMedia('(orientation:landscape)').matches, was=root.classList.contains('swipe'); root.classList.toggle('swipe',on); root.classList.toggle('tall',most.offsetHeight-innerHeight<8); if(was&&!on){scrollTo(0,0);root.classList.remove('slid')} }
+if(iphone)addEventListener('scroll',()=>{if(scrollY>60)root.classList.add('slid')},{passive:true});
 fit(); addEventListener('resize',fit);
 // 열 때 전체 화면으로 바꾸고 닫을 때 푼다. 안 되는 기기에서는 그대로 열린다. 소리 재생을 먼저 시작해야 누름이 재생에 쓰인다
 const wholeOn=()=>{ const f=root.requestFullscreen||root.webkitRequestFullscreen; if(!f||!(document.fullscreenEnabled||document.webkitFullscreenEnabled))return; try{const p=f.call(root,{navigationUI:'hide'}); if(p)p.catch(()=>{})}catch{} };
@@ -224,10 +229,10 @@ const beckon=()=>{ if(!stage.classList.contains('open'))stage.classList.add('nud
 // 소리 있는 재생이 막혀 무음으로 시작됐을 때만(여는 누름은 빼고), 화면을 누르거나 아무 키나 누르면 소리를 켠다
 for(const e of ['click','keydown'])stage.addEventListener(e,ev=>{ if(film.muted&&!slides&&!held&&!ev.target.closest('.seal')&&stage.classList.contains('open')){ film.muted=false; play() } });
 document.addEventListener('visibilitychange',()=>{ if(!stage.classList.contains('open')||slides||held)return; document.hidden?film.pause():film.play().catch(()=>{}) });
-if(iphone){ const n=document.createElement('p'); n.style.cssText='position:absolute;right:max(6px,env(safe-area-inset-right));top:6px;z-index:9;margin:0;padding:2px 6px;font:12px/1.5 sans-serif;background:#fffd;pointer-events:none;text-align:right;white-space:pre'; stage.append(n); let low=1e9,high=0,far=0,at=0;
+if(iphone){ const n=document.createElement('p'); n.style.cssText='position:absolute;right:max(6px,env(safe-area-inset-right));top:6px;z-index:9;margin:0;padding:2px 6px;font:12px/1.5 sans-serif;background:#fffd;pointer-events:none;text-align:right;white-space:pre'; stage.append(n); let touched=0; addEventListener('touchmove',()=>touched++,{passive:true}); let low=1e9,high=0,far=0,at=0;
   const small=document.createElement('div'); small.style.cssText='position:absolute;top:0;width:0;height:100svh;visibility:hidden'; document.body.append(small);
   setInterval(()=>{ if(at!==innerWidth){at=innerWidth;low=1e9;high=far=0} low=Math.min(low,innerHeight);high=Math.max(high,innerHeight);far=Math.max(far,Math.round(scrollY));
-    n.textContent=`시험 2판  iOS ${(navigator.userAgent.match(/Version.([0-9.]+)/)||[])[1]||'?'}\n높이 ${innerHeight} (${low}~${high})\n막대 있을 때 ${small.offsetHeight}, 없을 때 ${most.offsetHeight}\n밀린 만큼 ${Math.round(scrollY)} (가장 많이 ${far})\n화면 ${screen.width}x${screen.height}` },200) }
+    n.textContent=`시험 3판  iOS ${(navigator.userAgent.match(/Version.([0-9.]+)/)||[])[1]||'?'}\n높이 ${innerHeight} (${low}~${high})\n막대 있을 때 ${small.offsetHeight}, 없을 때 ${most.offsetHeight}\n밀린 만큼 ${Math.round(scrollY)} (가장 많이 ${far}) / ${document.scrollingElement.scrollHeight}\n손가락 ${touched}  ${root.className||'없음'}\n화면 ${screen.width}x${screen.height}` },200) }
 window.cardReady=true;
 }
 </script>
