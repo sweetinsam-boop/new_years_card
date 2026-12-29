@@ -121,10 +121,10 @@ main.done{--s:.78;--up:calc(var(--vh)*-8)}.done .card{animation:shut 2.8s both}
 커져요</p>
   <button class="seal" id="close" type="button" aria-label="연하장 닫기"><img src="assets/cover/seal-close.webp" alt="닫기"></button>
 </main>
-<script src="assets/draw/fx.js?v=4"></script>
-<script src="assets/draw/pictures.js?v=4"></script>
-<script src="assets/draw/scene.js?v=4"></script>
-<script src="assets/draw/painter.js?v=4"></script>
+<script src="assets/draw/fx.js?v=5"></script>
+<script src="assets/draw/pictures.js?v=5"></script>
+<script src="assets/draw/scene.js?v=5"></script>
+<script src="assets/draw/painter.js?v=5"></script>
 <script>
 {
 const $=i=>document.getElementById(i), stage=$('stage'), film=$('film'), imgs=()=>[...document.querySelectorAll('.inside img')];
@@ -159,7 +159,7 @@ function loadInk(){ inks=['a','b'].map(k=>{const m=new Image;m.src=`assets/words
 function draw(i,k){ if(i!==part){part=i;ink.style.backgroundImage=`url("${inks[i].src}")`} ink.style.backgroundPosition=`${k%4/3*100}% ${(k>>2)/5*100}%`; ink.style.opacity=1 }
 function scene(t){ const i=SHOW.findIndex(s=>t>=s[0]&&t<s[1]); label(i); if(gpu||i<0||i===2){ink.style.opacity=0;return} draw(i,Math.min(23,(t-SHOW[i][0])*10|0)) }
 function setFilm(){ if(film.getAttribute('src')!==src()){film.poster=pic(0);film.src=src()} }
-function fresh(make=c=>new Painter(c,name=>`assets/draw/${name}?v=4`)){ const c=$('paint').cloneNode(); c.className=''; $('paint').replaceWith(c); art=make(c); art.onlost=()=>{ if(gpu)toFilm('GPU 연결이 끊김',true); else{$('paint').classList.remove('on');drop()} } }
+function fresh(make=c=>new Painter(c,name=>`assets/draw/${name}?v=5`)){ const c=$('paint').cloneNode(); c.className=''; $('paint').replaceWith(c); art=make(c); art.onlost=()=>{ if(gpu)toFilm('GPU 연결이 끊김',true); else{$('paint').classList.remove('on');drop()} } }
 function drop(){ if(!art)return; const a=art; art=null; a.onlost=null; a.lose() }
 // 표지가 떠 있는 동안 몇 장 그려 보고 고른다. 다 재기 전에 열면 GPU판으로 시작하고, 느리면 보는 중에 영상판으로 넘어간다
 async function decide(){ if(still.matches||!Scene.supported()){gpu=false;setFilm();return}

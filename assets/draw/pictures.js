@@ -179,16 +179,17 @@ class Pictures{
       p.pop();p.g.globalAlpha=1});
     for(const i of [0,2,1]){const o=S[i];if(o.u<=0)continue;const [a,hx,hy]=hand(o,i);p.slot('kid'+i);this.drawKid(p,o,q,i,o.f,a,t);if(i<2){p.push(hx,hy,t<this.kites[i].up[1]?q*3:0);p.line([[-11,0],[11,0]],3,1.1,BROWN,false);p.fill([[-6,-7],[6,-7],[6,7],[-6,7]],OCHRE,1,false);p.pop()}}}
 
-  /** 떨어지는 감. 떨어지는 동안은 앞에, 눈밭에 박힌 뒤에는 아이들 뒤에 그린다. picture는 감 그림을 이어 붙인 띠 */
-  drawFruit(p,t,landed,near){for(const [k,at] of Object.entries(this.touch.fruit)){const o=this.fall(+k,t-at),{x,r,R,v}=o,u=(t-this.HIT)/.3,y=o.y-(near&&v>=0&&u>0&&u<1?80*u*(1-u):0);if((v>=0)!==landed||landed&&this.near(k)!==near)continue;p.slot((landed?'landed':'fruit')+k);
-      const hit=v>=0,d=hit?exp(-v*9)*cos(v*24):0;p.push(x,y+(hit?R:0),0,1+.16*d,1-.20*d);p.push(0,hit?-R:0,r);if(hit&&v>.02)p.wash([[-R*1.3,R*.95],[0,R*.72],[R*1.3,R*.95],[0,R*1.15]],INDIGO,.22);p.g.drawImage(this.drop,k*76,0,76,76,-38,-38,76,76);p.pop();p.pop();
+  /** 떨어지는 감. 떨어지는 동안은 앞에, 눈밭에 박힌 뒤에는 가로 그림에서만 아이들 뒤에 그린다. picture는 감 그림을 이어 붙인 띠 */
+  drawFruit(p,t,landed,near){for(const [k,at] of Object.entries(this.touch.fruit)){const o=this.fall(+k,t-at),{x,r,R,v,k:size}=o,u=(t-this.HIT)/.3,y=o.y-(near&&v>=0&&u>0&&u<1?80*u*(1-u):0);if((v>=0)!==landed||landed&&this.near(k)!==near)continue;p.slot((landed?'landed':'fruit')+k);
+      const hit=v>=0,d=hit?exp(-v*9)*cos(v*24):0;p.push(x,y+(hit?R:0),0,1+.16*d,1-.20*d);p.push(0,hit?-R:0,r,size,size);if(hit&&v>.02)p.wash([[-1.3,.95],[0,.72],[1.3,.95],[0,1.15]].map(([a,b])=>[a*R/size,b*R/size]),INDIGO,.22);p.g.drawImage(this.drop,k*76,0,76,76,-38,-38,76,76);p.pop();p.pop();
       if(!hit)continue;const c=smooth(0,.1,v);p.fill([[x-R*1.5,y+R*1.02],[x-R*1.02,y+R*.62*c+R*(1-c)],[x-R*.35,y+R*.80],[x+R*.4,y+R*.76],[x+R*1.05,y+R*.58*c+R*(1-c)],[x+R*1.5,y+R*1.02],[x,y+R*1.22]],PALE,.05);p.line([[x-R*1.5,y+R*1.02],[x-R*1.02,y+R*.62*c+R*(1-c)],[x-R*.35,y+R*.80],[x+R*.4,y+R*.76],[x+R*1.05,y+R*.58*c+R*(1-c)],[x+R*1.5,y+R*1.02]],1.5,.55*c,PALE);
-      const f=max(0,1-v/.6);if(f>0)p.puff(x,y+R*.5,(34+70*v)*1.2,(16+40*v)*1.1,.8*f);const h=random(90+ +k);for(let i=0;i<14;i++){const a=h()*2-1,V=120+190*h(),z=1.4+2.6*h(),T=2*V/1300;if(v<T)p.dot(x+a*(R+150*v),y+R-V*v+650*v*v,z,PALE,i%3?.05:.45)}}}
+      const f=max(0,1-v/.6);if(f>0)p.puff(x,y+R*.5,(34+70*v)*1.2*size,(16+40*v)*1.1*size,.8*f);const h=random(90+ +k);for(let i=0;i<14;i++){const a=h()*2-1,V=(120+190*h())*Math.sqrt(size),z=(1.4+2.6*h())*Math.sqrt(size),T=2*V/1300;if(v<T)p.dot(x+a*(R+150*v*size),y+R-V*v+650*v*v,z,PALE,i%3?.05:.45)}}}
   /** 복주머니 앞쪽 눈밭에 떨어지는 감인가. 주머니보다 앞에 그리고, 주머니가 떨어질 때 함께 튀어 오른다 */
   near(k){return this.bag&&abs(this.M.fruits[k][0]-this.PX)<130}
-  /** 따고 v초 뒤 감의 자리. v>=0이면 땅에 닿은 뒤 지난 시간 */
-  fall(k,s){const [x,y0,R]=this.M.fruits[k],G=this.port?1562:868,ground=(this.near(k)&&!this.port?884:G+(k*7%5)*4)-R*.75,SHAKE=.13,g=1500,T=Math.sqrt(2*(ground-y0)/g),u=max(0,s-SHAKE),v=u-T,turn=(k%2?1:-1)*.9;
-    return v<0?{x:x+(s<SHAKE?sin(s*60)*2.5:0),y:y0+.5*g*u*u,r:turn*(u/T)**1.5*.55,R,v}:{x,y:ground,r:turn*(.55+.25*smooth(0,.25,v)),R,v}}
+  /** 따고 v초 뒤 감의 자리. v>=0이면 땅에 닿은 뒤 지난 시간. k는 크기: 가로 그림은 눈밭이 아이들 발치에서 끝나, 떨어지며 멀어져 아이들에 맞는 크기가 되고,
+   *  세로 그림은 앞쪽 눈밭에 자리가 있어 아이들보다 한참 앞에 떨어진다 */
+  fall(k,s){const [x,y0,q]=this.M.fruits[k],K=this.port?1.1:.45,G=this.port?1584:870,R=q*K,ground=G+(k*7%5)*3-R*.75,SHAKE=.13,g=1500,T=Math.sqrt(2*(ground-y0)/g),u=max(0,s-SHAKE),v=u-T,turn=(k%2?1:-1)*.9;
+    return v<0?{x:x+(s<SHAKE?sin(s*60)*2.5:0),y:y0+.5*g*u*u,r:turn*(u/T)**1.5*.55,R:q,k:mix(1,K,(u/T)**2),v}:{x,y:ground,r:turn*(.55+.25*smooth(0,.25,v)),R,k:K,v}}
   /** 글자가 반짝인다: 빛이 지나가는 자리를 따라 글자 위에 별이 돋는다 */
   drawStars(p,t){const c=t-this.touch.text[this.touch.which];if(!(c>=0&&c<SHINE))return;p.slot('stars');const [bx,,bw]=this.touch.box;for(const [x,y,h,z] of this.touch.stars){const u=(c-.10-.85*(x-bx)/bw-h*.18)/.5;if(u<=0||u>=1)continue;const R=(15+17*z)*sin(PI*u),q=R*.16,a=h*.5+u*.5;p.push(x,y,a);const P=[];for(let i=0;i<8;i++){const l=i%2?q:R,b=i*PI/4;P.push([cos(b)*l,sin(b)*l])}
       p.path(P.map(([a,b])=>[a*1.25+Math.sign(a)*1.2,b*1.25+Math.sign(b)*1.2]),true,false);p.g.fillStyle=p.style(GOLD,.95,.95);p.g.fill();p.path(P,true,false);p.g.fillStyle=p.style(PALE,0);p.g.fill();p.pop()}}
@@ -216,7 +217,7 @@ class Pictures{
     {const a=span(T.sun[0],FLARE),R=this.M.SR*3.6,[x,y]=this.sun;if(a)add(x-R,y-R,x+R,y+R,a)}
     this.birds.forEach((b,n)=>{const [x,y]=b.p,s=b.s;const m=n?null:this.missing();add(x-125*s,y-190*s,x+165*s,y+32*s,t<this.STAMP?max(span(T.bird[n],CAW+.3),m===null?0:span(m,LOOK)):0)});
     this.kids.forEach((k,i)=>{const u=clamp((t-k.t)/k.d),e=u<.7?u*1.18:mix(.826,1,1-(1-(u-.7)/.3)**2),x=mix(k.x0,k.x1,e);add(x-92*k.s,k.y-215*k.s,x+92*k.s,k.y+18,span(T.kid[i],LAUGH))});
-    for(const [k,at] of Object.entries(T.fruit)){const [x,y,R]=this.M.fruits[k],f=this.fall(+k,t-at);add(x-R-26,y-R-30,x+R+26,y+R+26);if(t>at)add(f.x-(f.v>=0?R*1.5+22+60*max(0,1-f.v):R+16),f.y-(f.v>=0?R+22+40*max(0,1-f.v):R+16),f.x+(f.v>=0?R*1.5+22+60*max(0,1-f.v):R+16),f.y+R+(f.v>=0?26:16))}
+    for(const [k,at] of Object.entries(T.fruit)){const [x,y,R]=this.M.fruits[k],f=this.fall(+k,t-at),y1=f.y+f.R*(f.v>=0?1:f.k);add(x-R-26,y-R-30,x+R+26,y+R+26);if(t>at)add(f.x-(f.v>=0?R*1.5+22+60*max(0,1-f.v):R+16),f.y-(f.v>=0?R+22+40*max(0,1-f.v):R+16),f.x+(f.v>=0?R*1.5+22+60*max(0,1-f.v):R+16),y1+(f.v>=0?26:16))}
     return o}
 
   /** 하늘에서 떨어지는 복주머니와 튀는 눈 */
