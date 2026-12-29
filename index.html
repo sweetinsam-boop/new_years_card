@@ -83,6 +83,9 @@ main.done{--s:.78;--up:calc(var(--vh)*-8)}.done .card{animation:shut 2.8s both}
 @media(max-height:560px){#open{left:calc(50% - var(--w)*var(--s)*.27 - var(--b)*.846)}main.done{--s:.68;--up:calc(var(--vh)*-13)}#wish{font-size:17px}}
 @media(orientation:portrait) and (pointer:coarse) and (max-aspect-ratio:1/2){main.done{--s:.84;--up:calc(var(--vh)*-8)}}
 @media(prefers-reduced-motion:reduce){.open .card{animation:away 2s both}.done .card{animation:home 2s both}.open .cover{animation:gone 2s both}.done .cover{animation:seen 2s both}.cover>*{animation:none!important}.card,.inside{transition:none}.nudge #open,.nudge #open::before,.nudge #open::after{animation:none}.nudge #open{box-shadow:0 0 0 3px #fffaf0,0 0 0 6px var(--red)}#stage:not(.open) .inside>*{transition-delay:1s}}
+/* 아이폰 가로: 보이지 않는 아래쪽을 길게 두어, 쓸어 올리면 브라우저 막대가 줄어들게 한다. 그림은 화면을 따라온다(fixed로 화면을 다 덮으면 막대가 줄지 않을 수 있어 sticky로 둔다) */
+.swipe,.swipe body{height:auto;overflow:visible}.swipe body{min-height:300vh;min-height:300lvh;background:var(--ground)}.swipe main{position:sticky;height:calc(var(--vh)*100);background:radial-gradient(110% 90% at 50% 35%,#f1ebdd,var(--ground) 80%)}
+#tip{display:none;position:absolute;z-index:3;top:0;bottom:0;left:env(safe-area-inset-left);width:calc(50vw - var(--w)/2 - env(safe-area-inset-left));place-content:center;margin:0;font-size:14px;line-height:1.5;font-weight:700;text-align:center;white-space:pre;pointer-events:none}.swipe:not(.tall):not(.slid) #tip{display:grid}   /* 그림 왼쪽 빈자리. 한 번 쓸어 올리면 사라진다 */
 /* 스크립트가 아예 돌지 않는 브라우저: 마지막 그림과 덕담만 보여 준다 */
 #basic{display:none;height:100%;padding:24px;text-align:center;overflow:auto}#basic img{display:block;width:100%;max-width:900px;margin:8vh auto 24px;border-radius:8px}
 .plain #stage{display:none}.plain #basic{display:block}
@@ -111,6 +114,11 @@ main.done{--s:.78;--up:calc(var(--vh)*-8)}.done .card{animation:shut 2.8s both}
     <div class="below"><p id="wish" aria-live="polite"></p></div>
     <button class="seal" id="open" type="button" aria-label="연하장 열기, 소리가 나와요"><img src="assets/cover/seal-open.webp" alt="열기"></button>
   </div>
+  <p id="tip">↑
+쓸어
+올리면
+그림이
+커져요</p>
   <button class="seal" id="close" type="button" aria-label="연하장 닫기"><img src="assets/cover/seal-close.webp" alt="닫기"></button>
 </main>
 <script src="assets/draw/fx.js?v=4"></script>
@@ -183,7 +191,16 @@ $('inside').addEventListener('click',e=>{ if(!awake())return; const at=spot(e), 
 $('inside').addEventListener('mousemove',e=>{ $('inside').style.cursor=awake()&&art.over(...spot(e))?'pointer':'' });
 decide();
 // 앱 안 브라우저는 100vh가 들쭉날쭉해서 실제 높이를 재어 쓴다
-const fit=()=>document.documentElement.style.setProperty('--vh',innerHeight/100+'px'); fit(); addEventListener('resize',fit);
+const root=document.documentElement, fit=()=>{ root.style.setProperty('--vh',innerHeight/100+'px'); bars() };
+// 아이폰은 영상 말고는 전체 화면이 안 된다(WebKit 버그 206854). 가로로 들었을 때 막대가 있으면 쓸어 올려 줄이게 한다. 앱 안 브라우저와 틀 안에서는 줄어들 막대가 없다
+const iphone=/iPhone|iPod/.test(navigator.userAgent)&&/Safari\//.test(navigator.userAgent)&&!/KAKAOTALK/i.test(navigator.userAgent)&&self===top;
+const most=document.createElement('div'); most.style.cssText='position:absolute;top:0;width:0;height:100lvh;visibility:hidden'; document.body.append(most);   // 막대가 가장 작을 때의 높이
+function bars(){ if(!iphone)return; const on=matchMedia('(orientation:landscape)').matches, was=root.classList.contains('swipe'); root.classList.toggle('swipe',on); root.classList.toggle('tall',most.offsetHeight-innerHeight<8); if(was&&!on){scrollTo(0,0);root.classList.remove('slid')} }
+if(iphone)addEventListener('scroll',()=>{if(scrollY>60)root.classList.add('slid')},{passive:true});
+fit(); addEventListener('resize',fit);
+// 열 때 전체 화면으로 바꾸고 닫을 때 푼다. 안 되는 기기에서는 그대로 열린다. 소리 재생을 먼저 시작해야 누름이 재생에 쓰인다
+const wholeOn=()=>{ const f=root.requestFullscreen||root.webkitRequestFullscreen; if(!f||!(document.fullscreenEnabled||document.webkitFullscreenEnabled))return; try{const p=f.call(root,{navigationUI:'hide'}); if(p)p.catch(()=>{})}catch{} };
+const wholeOff=()=>{ if((document.fullscreenElement||document.webkitFullscreenElement)!==root)return; try{const p=(document.exitFullscreen||document.webkitExitFullscreen).call(document); if(p)p.catch(()=>{})}catch{} };
 document.querySelector('.card').addEventListener('animationend',e=>{if(e.target===e.currentTarget&&stage.classList.contains('open'))stage.classList.add('flat')});
 function stay(){ if(held)return; held=true; clearInterval(timer); film.pause(); label(2); stage.classList.add('stay'); $('close').focus({preventScroll:true}) }
 function finish(){ held=false; clearInterval(timer); film.pause(); label(-1); stage.classList.remove('open','flat','stay'); stage.classList.add('done'); $('wish').textContent=WISHES[cur].join('\n'); song=Math.random()*SONGS.length|0; end^=1;
@@ -205,7 +222,7 @@ port.addEventListener?port.addEventListener('change',turned):port.addListener(tu
 film.addEventListener('ended',()=>{if(!slides)stay()}); film.addEventListener('error',slideshow);
 // 영상을 전체 화면으로만 트는 앱 안 브라우저에서는 덕담이 가려지므로 멈춘 그림으로 바꾼다
 film.addEventListener('webkitbeginfullscreen',()=>{film.webkitExitFullscreen&&film.webkitExitFullscreen();slideshow()});
-$('open').onclick=open; $('close').onclick=finish;
+$('open').onclick=()=>{open();wholeOn()}; $('close').onclick=()=>{finish();wholeOff()};
 // 표지에서 5초 동안 열지 않거나 단추 아닌 표지를 누르면 열기 단추가 들썩이며 번진다
 const beckon=()=>{ if(!stage.classList.contains('open'))stage.classList.add('nudge') }, nudge=setTimeout(beckon,NUDGE); $('cover').onclick=beckon;
 // 소리 있는 재생이 막혀 무음으로 시작됐을 때만(여는 누름은 빼고), 화면을 누르거나 아무 키나 누르면 소리를 켠다
