@@ -84,8 +84,8 @@ main.done{--s:.78;--up:calc(var(--vh)*-8)}.done .card{animation:shut 2.8s both}
 @media(max-height:560px){#open{left:calc(50% - var(--w)*var(--s)*.27 - var(--b)*.846)}main.done{--s:.68;--up:calc(var(--vh)*-13)}#wish{font-size:17px}}
 @media(orientation:portrait) and (pointer:coarse) and (max-aspect-ratio:1/2){main.done{--s:.84;--up:calc(var(--vh)*-8)}}
 @media(prefers-reduced-motion:reduce){.open .card{animation:away 2s both}.done .card{animation:home 2s both}.open .cover{animation:gone 2s both}.done .cover{animation:seen 2s both}.cover>*{animation:none!important}.card,.inside{transition:none}.nudge #open,.nudge #open::before,.nudge #open::after{animation:none}.nudge #open{box-shadow:0 0 0 3px #fffaf0,0 0 0 6px var(--red)}#stage:not(.open) .inside>*{transition-delay:1s}}
-/* 아이폰 가로: 보이지 않는 아래쪽을 길게 두어, 쓸어 올리면 브라우저 막대가 줄어들게 한다. 그림은 화면에 붙어 있다 */
-.swipe,.swipe body{height:auto;overflow:visible}.swipe body{min-height:160vh;min-height:160lvh;background:var(--ground)}.swipe main{background:radial-gradient(110% 90% at 50% 35%,#f1ebdd,var(--ground) 80%)}
+/* 아이폰 가로: 보이지 않는 아래쪽을 길게 두어, 쓸어 올리면 브라우저 막대가 줄어들게 한다. 그림은 화면을 따라온다(fixed로 화면을 다 덮으면 막대가 줄지 않을 수 있어 sticky로 둔다) */
+.swipe,.swipe body{height:auto;overflow:visible}.swipe body{min-height:300vh;min-height:300lvh;background:var(--ground)}.swipe main{position:sticky;height:calc(var(--vh)*100);background:radial-gradient(110% 90% at 50% 35%,#f1ebdd,var(--ground) 80%)}
 #tip{display:none;position:absolute;left:calc(50% - var(--w)*var(--s)*.46);top:calc(50% + var(--up) - var(--h)*var(--s)*.45);margin:0;font-size:15px;font-weight:700}.swipe:not(.tall) #tip{display:block}
 /* 스크립트가 아예 돌지 않는 브라우저: 마지막 그림과 덕담만 보여 준다 */
 #basic{display:none;height:100%;padding:24px;text-align:center;overflow:auto}#basic img{display:block;width:100%;max-width:900px;margin:8vh auto 24px;border-radius:8px}
@@ -224,6 +224,10 @@ const beckon=()=>{ if(!stage.classList.contains('open'))stage.classList.add('nud
 // 소리 있는 재생이 막혀 무음으로 시작됐을 때만(여는 누름은 빼고), 화면을 누르거나 아무 키나 누르면 소리를 켠다
 for(const e of ['click','keydown'])stage.addEventListener(e,ev=>{ if(film.muted&&!slides&&!held&&!ev.target.closest('.seal')&&stage.classList.contains('open')){ film.muted=false; play() } });
 document.addEventListener('visibilitychange',()=>{ if(!stage.classList.contains('open')||slides||held)return; document.hidden?film.pause():film.play().catch(()=>{}) });
+if(iphone){ const n=document.createElement('p'); n.style.cssText='position:absolute;right:max(6px,env(safe-area-inset-right));top:6px;z-index:9;margin:0;padding:2px 6px;font:12px/1.5 sans-serif;background:#fffd;pointer-events:none;text-align:right;white-space:pre'; stage.append(n); let low=1e9,high=0,far=0,at=0;
+  const small=document.createElement('div'); small.style.cssText='position:absolute;top:0;width:0;height:100svh;visibility:hidden'; document.body.append(small);
+  setInterval(()=>{ if(at!==innerWidth){at=innerWidth;low=1e9;high=far=0} low=Math.min(low,innerHeight);high=Math.max(high,innerHeight);far=Math.max(far,Math.round(scrollY));
+    n.textContent=`시험 2판  iOS ${(navigator.userAgent.match(/Version.([0-9.]+)/)||[])[1]||'?'}\n높이 ${innerHeight} (${low}~${high})\n막대 있을 때 ${small.offsetHeight}, 없을 때 ${most.offsetHeight}\n밀린 만큼 ${Math.round(scrollY)} (가장 많이 ${far})\n화면 ${screen.width}x${screen.height}` },200) }
 window.cardReady=true;
 }
 </script>
