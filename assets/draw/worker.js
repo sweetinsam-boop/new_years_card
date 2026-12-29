@@ -5,7 +5,7 @@ const paint=()=>{const {t,areas}=next;next=null;scene.draw(t,areas);postMessage(
 const act={
   canvas({canvas}){scene=new Scene(canvas,name=>urls.paint[name.slice(6,7)]);scene.onlost=()=>postMessage({k:'lost'})},
   load:({id,side})=>reply(id,()=>scene.load(side).then(()=>scene.M)),
-  set:({id,wish,bag})=>reply(id,()=>scene.set(wish,bag).then(()=>scene.pictures.ink)),
+  set:({id,wish,bag,snag})=>reply(id,()=>scene.set(wish,bag,snag).then(()=>scene.pictures.ink)),
   draw(m){scene.quality=m.quality;if(!next)requestAnimationFrame(paint);next=m},
   poke({hit,t}){const P=scene.pictures;P.sun=scene.sunAt(t);if(P.poke(hit,t)&&hit[0]==='fruit')scene.pick(hit[1])},
   age:({d})=>scene.age(d),measure:({id,times})=>reply(id,()=>scene.measure(times)),stop:()=>scene.stop(),lose:()=>scene.lose()};

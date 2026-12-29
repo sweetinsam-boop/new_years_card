@@ -13,7 +13,7 @@ class Painter{
   view(){return(this.canvas.clientWidth||0)*devicePixelRatio}
   ask(k,data){return new Promise((ok,no)=>{const id=++this.asked;this.waiting.set(id,{ok,no});this.worker.postMessage({k,id,view:this.view(),...data})})}
   load(side){if(this.side===side)return this.ready;this.side=side;const mine=this.ready=this.start.then(()=>this.inner?this.inner.load(side):this.ask('load',{side}).then(M=>{if(this.side===side)this.M=M}));mine.catch(()=>{if(this.ready===mine)this.side=''});return mine}
-  async set(wish,bag){await this.ready;if(this.inner)return this.inner.set(wish,bag);const P=this.pictures=new Pictures(this.M,this.side==='p',bag);this.wish=0;const ink=await this.ask('set',{wish,bag});if(P!==this.pictures)return;P.ink=ink;P.drop=true;this.wish=wish+1}
+  async set(wish,bag,snag){await this.ready;if(this.inner)return this.inner.set(wish,bag,snag);const P=this.pictures=new Pictures(this.M,this.side==='p',bag,snag);this.wish=0;const ink=await this.ask('set',{wish,bag,snag});if(P!==this.pictures)return;P.ink=ink;P.drop=true;this.wish=wish+1}
   /** 그려 달라고 보낸다. 앞서 보낸 것이 화면에 나온 뒤부터 true */
   draw(t,areas=null){if(!this.wish||this.lost)return false;if(performance.now()-this.last>400)this.shown=false;this.last=performance.now();this.busy=true;this.worker.postMessage({k:'draw',t,areas,quality:this.quality,view:this.view()});return this.shown}
   tap(x,y,t,pad){const hit=this.over(x,y,t,pad);if(!hit||!this.pictures.poke(hit,t))return null;this.worker.postMessage({k:'poke',hit,t});return hit}

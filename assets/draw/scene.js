@@ -44,7 +44,7 @@ void main(){
   vec2 p=v*S;vec4 m0=texture2D(mix0T,v),m2=texture2D(mix2T,v),${when(dark,'m1=texture2D(mix1T,v),')}${when(rise,'m3=texture2D(mix3T,v),')}grain=texture2D(grainT,v),back=texture2D(backT,v),tree=texture2D(frontT,v);
   float F=${tile('fine')},B=${tile('blot')},snowy=0.;
   ${when(flake,'snowy=flake.w*clamp((flake.z-length(p+(vec2(F,B)-.5)*2.6-flake.xy))*scale+.5,0.,1.);if(snowy<=0.)discard;')}
-  float g=grain.r*1.1+.5,both=grain.b,up=step(p.y,${f(M.fruitY)}),fruit=both*up,snow=both-fruit,solid=grain.g,lt=${tile('lit')};
+  float g=grain.r*1.1+.5,both=grain.b,up=step(p.y,p.x<${f(M.roofX)}?${f(M.roofY)}:${f(M.fruitY)}),fruit=both*up,snow=both-fruit,solid=grain.g,lt=${tile('lit')};
   mediump vec3 acc=vec3(0.);
   float washed=${tile('wA')};
   // 밤: 번져 들어왔다가 해 쪽에서 물이 번지며 씻긴다. 달과 눈은 종이를 비워 둔다
@@ -113,7 +113,7 @@ class Layer{
     gl.activeTexture(gl.TEXTURE0+UNIT[name]);gl.bindTexture(gl.TEXTURE_2D,this.pages[this.now].texture)}
   /** 영상 위에 겹칠 때: window 자리만 따로 칠해 보낸다 */
   crop(k,[x,y,w,h]){const {gl}=this.scene,W=Math.ceil(w*k),H=Math.ceil(h*k),g=this.sheet(W,H),sx=W/w,sy=H/h;this.pen.g.play(g,sx,sy,x*sx,y*sy,[x,y,x+w,y+h]);
-    this.scene.bind(UNIT[this.name],this.part=this.part||this.scene.texture(gl.LINEAR));gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,g.canvas);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)}
+    gl.activeTexture(gl.TEXTURE0+UNIT.spare);this.part=this.part||this.scene.texture(gl.LINEAR);this.scene.bind(UNIT[this.name],this.part);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,g.canvas);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)}
   /** 빈 종이. 크기별로 스물네 장까지 다시 쓴다 */
   sheet(w,h){const key=w+'x'+h,S=this.sheets;let g=S.get(key);if(g){S.delete(key);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h)}else{if(S.size>23)S.delete(S.keys().next().value);g=sheet(w,h)}S.set(key,g);return g}
 }
@@ -169,8 +169,8 @@ class Scene{
   /** 화면에 보이는 크기에 맞춰 그릴 크기를 정한다(재료 그림보다 크게는 그리지 않는다) */
   size(){const {M,canvas}=this;if(!M)return;const w=Math.max(320,Math.min(M.W,Math.round((this.view||(canvas.clientWidth||M.W)*devicePixelRatio)*this.quality))),h=Math.round(w*M.H/M.W);if(canvas.width===w&&canvas.height===h)return;
     canvas.width=w;canvas.height=h;this.still=null}
-  /** 이번에 보여 줄 덕담(0~6)과 끝 장면. 덕담 글씨만 새로 받는다 */
-  async set(wish,bag){this.asked=wish;await this.ready;const M=this.M,side=this.side;this.pictures=new Pictures(M,side==='p',bag);this.still=null;const P=this.pictures;
+  /** 이번에 보여 줄 덕담(0부터)과 끝 장면. 덕담 글씨만 새로 받는다 */
+  async set(wish,bag,snag=false){this.asked=wish;await this.ready;const M=this.M,side=this.side;this.pictures=new Pictures(M,side==='p',bag,snag);this.still=null;const P=this.pictures;
     // 감을 땄던 자리를 되돌리고, 감 그림과 글자 자리를 준비한다
     const [drop,greet]=await Promise.all(['drop','greet'].map(n=>this.image(n)));if(this.side!==side||this.pictures!==P)return;P.drop=drop;P.ink[2]=points(greet,M.greet);for(const k of this.picked||[])await this.pick(k);this.picked=new Set;
     const two=await Promise.all(['a','b'].map(k=>this.image(wish+1+k)));if(this.side!==side||this.asked!==wish||this.pictures!==P)return;two.forEach((m,i)=>P.ink[i]=points(m,M.wish));if(this.wish!==wish+1)two.forEach((m,i)=>this.thirds(m,`wish${i+1}`));this.wish=wish+1}
@@ -200,7 +200,7 @@ class Scene{
     // 배경이 다 번졌으면 한 번 그려 둔 배경을 깔고, 움직이는 것이 있는 자리만 새로 그린다
     if(!this.still){this.blank('still',W,H,gl.NEAREST);this.still=this.textures.still;this.target(this.still);this.paint(part,{...now,flare:0,shine:[-1,-1,-1],behindBox:this.boxes([]),frontBox:this.boxes([])});this.target(null)}
     this.bind(UNIT.spare,this.still.tex);gl.useProgram(this.copier.p);gl.uniform1f(this.copier.u.gray,0);gl.uniform4f(this.copier.u.part,0,0,1,1);gl.drawArrays(gl.TRIANGLES,0,3);
-    const live=[...this.behind.boxes,...this.front.boxes,M.H>M.W?[120,1362,574,1412]:[326,742,778,792]].map(b=>[b[0]-9,b[1]-9,b[2]+9,b[3]+9]),R=M.SR*3.5;if(now.flare>0)live.push([sun[0]-R,sun[1]-R,sun[0]+R,sun[1]+R]);if(now.shine[2]>=0){const [x,y,w,h]=M.greet;live.push([x,y,x+w,y+h])}
+    const live=[...this.behind.boxes,...this.front.boxes,M.H>M.W?[120,1262,574,1312]:[326,647,778,697]].map(b=>[b[0]-9,b[1]-9,b[2]+9,b[3]+9]),R=M.SR*3.5;if(now.flare>0)live.push([sun[0]-R,sun[1]-R,sun[0]+R,sun[1]+R]);if(now.shine[2]>=0){const [x,y,w,h]=M.greet;live.push([x,y,x+w,y+h])}
     gl.enable(gl.SCISSOR_TEST);for(const b of gather(live,8)){this.scissor(b,k);this.paint(part,now)}gl.disable(gl.SCISSOR_TEST);return true}
   /** 네모들을 셰이더에 넘길 숫자로 편다. 번짐이 밖으로 나가는 만큼 넓힌다 */
   boxes(L){const o=new Float32Array(BOXES*4);L.forEach((b,i)=>o.set([b[0]-8,b[1]-8,b[2]+8,b[3]+8],i*4));return o}
