@@ -1,7 +1,7 @@
 /** 그리기를 다른 줄기(worker)에 맡긴다. 화면을 누르는 일과 소리가 그리기를 기다리지 않게 하려는 것이다.
  *  쓰는 법은 Scene과 같다. 맡길 수 없는 브라우저에서는 이 자리에서 Scene이 바로 그린다 */
 class Painter{
-  constructor(canvas,path=name=>name){Object.assign(this,{canvas,path,quality:1,wish:0,busy:false,shown:false,last:0,waiting:new Map,asked:0});this.start=this.hire()}
+  constructor(canvas,path=name=>name){Object.assign(this,{canvas,path,quality:1,wish:0,busy:false,shown:false,last:0,source:null,waiting:new Map,asked:0});this.start=this.hire()}
   /** 일꾼을 부른다. 2초 안에 그릴 수 있다는 답이 없으면 직접 그린다(캔버스는 답을 들은 뒤에 넘긴다) */
   async hire(){const url=n=>new URL(this.path(n),location.href).href;let w=null;
     if(this.canvas.transferControlToOffscreen&&window.Worker)try{w=new Worker(url('worker.js'));const able=await new Promise(ok=>{w.onmessage=e=>ok(e.data==='able');w.onerror=e=>{e.preventDefault();ok(false)};setTimeout(()=>ok(false),2000);w.postMessage({pictures:url('pictures.js'),scene:url('scene.js'),paint:{l:url('paint-l.js'),p:url('paint-p.js')}})});if(!able){w.terminate();w=null}}catch{w=null}
@@ -12,7 +12,7 @@ class Painter{
   hear(m){if(m.k==='drawn'){this.busy=false;this.shown=true;this.last=performance.now();this.bytes=m.bytes}else if(m.k==='lost')this.fail();else{const w=this.waiting.get(m.id);this.waiting.delete(m.id);if(w)m.error?w.no(new Error(m.error)):w.ok(m.value)}}
   view(){return(this.canvas.clientWidth||0)*devicePixelRatio}
   ask(k,data){return new Promise((ok,no)=>{const id=++this.asked;this.waiting.set(id,{ok,no});this.worker.postMessage({k,id,view:this.view(),...data})})}
-  load(side){if(this.side===side)return this.ready;this.side=side;const mine=this.ready=this.start.then(()=>this.inner?this.inner.load(side):this.ask('load',{side}).then(M=>{if(this.side===side)this.M=M}));mine.catch(()=>{if(this.ready===mine)this.side=''});return mine}
+  load(side){if(this.side===side)return this.ready;this.side=side;const mine=this.ready=this.start.then(()=>this.source?this.source(side):null).then(raw=>this.inner?this.inner.load(side,raw):this.ask('load',{side,raw}).then(M=>{if(this.side===side)this.M=M}));mine.catch(()=>{if(this.ready===mine)this.side=''});return mine}
   async set(wish,bag,snag){await this.ready;if(this.inner)return this.inner.set(wish,bag,snag);const P=this.pictures=new Pictures(this.M,this.side==='p',bag,snag);this.wish=0;const ink=await this.ask('set',{wish,bag,snag});if(P!==this.pictures)return;P.ink=ink;P.drop=true;this.wish=wish+1}
   /** 그려 달라고 보낸다. 앞서 보낸 것이 화면에 나온 뒤부터 true */
   draw(t,areas=null){if(!this.wish||this.lost)return false;if(performance.now()-this.last>400)this.shown=false;this.last=performance.now();this.busy=true;this.worker.postMessage({k:'draw',t,areas,quality:this.quality,view:this.view()});return this.shown}

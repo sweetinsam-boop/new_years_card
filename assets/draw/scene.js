@@ -91,8 +91,10 @@ const hull=(a,b)=>[min(a[0],b[0]),min(a[1],b[1]),max(a[2],b[2]),max(a[3],b[3])],
 function gather(boxes,most,slack=1.1){const L=boxes.map(b=>b.slice());for(;;){let best=1/0,at=null;for(let i=0;i<L.length;i++)for(let j=0;j<i;j++){const u=area(hull(L[i],L[j])),own=area(L[i])+area(L[j]),cost=u-own*slack;if(cost<best){best=cost;at=[i,j]}}
   if(!at||best>0&&L.length<=most)return L;const [i,j]=at;L[j]=hull(L[i],L[j]);L.splice(i,1)}}
 
+/** 셈한 숫자를 그림 종이에 옮긴다 */
+const plain=({w,h,data})=>{const g=sheet(w,h);g.putImageData(new ImageData(new Uint8ClampedArray(data.buffer,data.byteOffset,data.length),w,h),0,0);return g.canvas};
 /** 글자 그림(왼쪽 3분의 1이 농도)에서 먹이 있는 자리와 그 둘레를 찾는다 */
-function points(m,[x,y,w,h]){const q=6,W=Math.ceil(w/q),H=Math.ceil(h/q),g=sheet(W,H,true);g.drawImage(m,0,0,m.width/3,m.height,0,0,W,H);const d=g.getImageData(0,0,W,H).data,all=[],r=random(5);
+function points(m,[x,y,w,h]){const q=6,W=Math.ceil(w/q),H=Math.ceil(h/q),g=sheet(W,H,true),own=m.data&&plain(m);g.drawImage(own||m,0,0,own?m.w:m.width/3,own?m.h:m.height,0,0,W,H);const d=g.getImageData(0,0,W,H).data,all=[],r=random(5);
   for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(d[(j*W+i)*4]>110)all.push([x+(i+.5)*q,y+(j+.5)*q]);if(!all.length)return{box:null,points:[]};
   const xs=all.map(a=>a[0]),ys=all.map(a=>a[1]),X=Math.min(...xs),Y=Math.min(...ys);return{box:[X,Y,Math.max(...xs)-X,Math.max(...ys)-Y],points:Array.from({length:22},()=>all[r()*all.length|0].map((a,k)=>a+(r()-.5)*(k?40:46)).concat(r(),r()))}}
 // 종이 크기의 가짓수를 줄여 자주 다시 쓰게, 길이를 64의 배수로 맞춘다
@@ -107,8 +109,8 @@ class Layer{
     let dirty=stale(this.pages[this.now]);if(dirty.length){this.now^=1;const page=this.pages[this.now];dirty=stale(page);page.seen=new Map(slots.map(o=>[o.name,{hash:o.hash,boxes:o.boxes}]));
       const G=32,cells=dirty.map(b=>[max(0,floor(b[0]*sx/G)*G),max(0,floor(b[1]*sy/G)*G),min(w,Math.ceil(b[2]*sx/G)*G),min(h,Math.ceil(b[3]*sy/G)*G)]).filter(b=>b[2]>b[0]&&b[3]>b[1]);
       gl.activeTexture(gl.TEXTURE0+UNIT[name]);gl.bindTexture(gl.TEXTURE_2D,page.texture);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-      // 네모가 많으면 보내는 횟수와 거듭 칠하는 일이 늘고, 크면 보내는 양이 는다. 넷 안쪽으로 합친다
-      for(const b of gather(cells,4,1.5)){const [x0,x1]=fit(b[0],b[2],w),[y0,y1]=fit(b[1],b[3],h),g=this.sheet(x1-x0,y1-y0);tape.play(g,sx,sy,x0,y0,[x0/sx,y0/sy,x1/sx,y1/sy]);gl.texSubImage2D(gl.TEXTURE_2D,0,x0,y0,gl.RGBA,gl.UNSIGNED_BYTE,g.canvas)}
+      // 네모가 많으면 보내는 횟수와 거듭 칠하는 일이 늘고, 크면 보내는 양이 는다. 겹치는 것끼리만 합쳐 여덟 안쪽으로 줄인다
+      for(const b of gather(cells,8,1.1)){const [x0,x1]=fit(b[0],b[2],w),[y0,y1]=fit(b[1],b[3],h),g=this.sheet(x1-x0,y1-y0);tape.play(g,sx,sy,x0,y0,[x0/sx,y0/sy,x1/sx,y1/sy]);gl.texSubImage2D(gl.TEXTURE_2D,0,x0,y0,gl.RGBA,gl.UNSIGNED_BYTE,g.canvas)}
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);this.boxes=gather(slots.flatMap(o=>o.boxes),BOXES)}
     gl.activeTexture(gl.TEXTURE0+UNIT[name]);gl.bindTexture(gl.TEXTURE_2D,this.pages[this.now].texture)}
   /** 영상 위에 겹칠 때: window 자리만 따로 칠해 보낸다 */
@@ -148,22 +150,24 @@ class Scene{
   materials(side){const have=()=>window.PAINT&&window.PAINT[side]&&window.PAINT[side].places,url=this.path(`paint-${side}.js`);return new Promise((ok,no)=>{if(have())return ok(have());const fail=()=>{this.side='';no(new Error('재료를 받지 못함'))};
     if(typeof document==='undefined'){try{importScripts(url);ok(have())}catch{fail()}return}
     const s=document.createElement('script');s.onload=()=>ok(have());s.onerror=()=>{s.remove();fail()};s.src=url;document.head.append(s)})}
-  /** 방향('l' 가로, 'p' 세로)의 재료를 받는다 */
-  load(side){if(this.side===side)return this.ready;this.side=side;return this.ready=this.fetch(side)}
-  async fetch(side){const M=await this.materials(side),lo=Math.min(...M.ridge),hi=Math.max(...M.ridge);M.ridgeLow=lo;M.ridgeSpan=hi-lo;
-    const names=['mix','gran','hide','snow','back','tb','front','tf','fu','greet'],files=Object.fromEntries((await Promise.all(names.map(n=>this.image(n)))).map((m,i)=>[names[i],m]));
-    if(this.side!==side)return this.ready;
+  /** 방향('l' 가로, 'p' 세로)의 재료를 받는다. raw는 이 기기가 셈한 재료이고, 없으면 구워 둔 그림 파일을 받는다 */
+  load(side,raw=null){if(this.side===side)return this.ready;this.side=side;return this.ready=this.fetch(side,raw)}
+  async fetch(side,raw){const M=raw?raw.M:await this.materials(side),lo=Math.min(...M.ridge),hi=Math.max(...M.ridge);M.ridgeLow=lo;M.ridgeSpan=hi-lo;
+    const names=['mix','gran','hide','snow','back','tb','front','tf','fu','greet'],files=raw||Object.fromEntries((await Promise.all(names.map(n=>this.image(n)))).map((m,i)=>[names[i],m]));
+    if(this.side!==side)return this.ready;this.raw=raw;const wide=m=>raw?m.w:m.width,high=m=>raw?m.h:m.height;
     if(!this.gl)this.start();const gl=this.gl,{W,H}=M;for(const o of Object.values(this.textures||{}))gl.deleteTexture(o.tex);this.textures={};this.M=M;this.wish=0;
-    for(let i=0;i<4;i++)this.blank('mix'+i,W/2,H/2);for(const n of ['back','front','grain'])this.blank(n,W,H);this.blank('fu',files.fu.width,files.fu.height);this.blank('greet',files.greet.width/3,files.greet.height);for(const n of ['wish1','wish2'])this.blank(n,M.wish[2],M.wish[3]);
-    this.pour(files.mix,TILES.map((n,i)=>{const at=MIX.findIndex(g=>g.includes(n));return['mix'+at,'rgba'[MIX[at].indexOf(n)],[i%4/4,floor(i/4)/4,1/4,1/4]]}));
-    for(const [n,to,c] of [['gran','grain','r'],['hide','grain','g'],['snow','grain','b'],['back','back','rgb'],['tb','back','a'],['front','front','rgb'],['tf','front','a'],['fu','fu','rgb']])this.pour(files[n],[[to,c]]);this.thirds(files.greet,'greet');
+    for(let i=0;i<4;i++)this.blank('mix'+i,W/2,H/2);for(const n of ['back','front','grain'])this.blank(n,W,H);this.blank('fu',wide(files.fu),high(files.fu));this.blank('greet',raw?files.greet.w:files.greet.width/3,high(files.greet));for(const n of ['wish1','wish2'])this.blank(n,M.wish[2],M.wish[3]);
+    if(raw){raw.mixes.forEach((m,i)=>this.put('mix'+i,m));for(const n of ['back','front','grain'])this.put(n,raw[n]);this.put('fu',raw.fu.data)}else{this.pour(files.mix,TILES.map((n,i)=>{const at=MIX.findIndex(g=>g.includes(n));return['mix'+at,'rgba'[MIX[at].indexOf(n)],[i%4/4,floor(i/4)/4,1/4,1/4]]}));
+    for(const [n,to,c] of [['gran','grain','r'],['hide','grain','g'],['snow','grain','b'],['back','back','rgb'],['tb','back','a'],['front','front','rgb'],['tf','front','a'],['fu','fu','rgb']])this.pour(files[n],[[to,c]])}this.thirds(files.greet,'greet');
     this.bind(UNIT.ridge,null);const ridge=this.texture(gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,M.ridge.length,1,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,Uint8Array.from(M.ridge,y=>Math.round((y-lo)/(hi-lo)*255)));this.textures.ridge={tex:ridge,size:M.ridge.length};
     for(const o of Object.values(this.programs||{}))gl.deleteProgram(o.p);const jobs=[...PARTS.map(([n])=>[n,this.compile(VERTEX,fragment(M,n))]),...['night','dawn'].map(n=>[n+'Flakes',this.compile(FLAKE_VERTEX(M),fragment(M,n,true))])];
     this.programs=Object.fromEntries(jobs.map(([n,o])=>[n,this.finish(o,['t','stamp','lamp','sun','moon','flare','veil','shine','win','edge','behindBox','frontBox','flurry','scale'])]));
     for(const {p} of Object.values(this.programs)){gl.useProgram(p);for(const n in UNIT)gl.uniform1i(gl.getUniformLocation(p,n+'T'),UNIT[n])}
-    this.behind=new Layer(this,'behind');this.front=new Layer(this,'inFront');this.still=null;this.size();for(const n of ['behind','inFront'])this.blank(n+'0',1,1);this.warm()}
+    this.behind=new Layer(this,'behind');this.front=new Layer(this,'inFront');this.still=null;if(raw)raw.mixes=raw.back=null;this.size();for(const n of ['behind','inFront'])this.blank(n+'0',1,1);this.warm()}
+  /** 셈한 숫자를 그대로 넘긴다 */
+  put(name,data){const gl=this.gl,o=this.textures[name];this.bind(UNIT.spare,o.tex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,o.w,o.h,gl.RGBA,gl.UNSIGNED_BYTE,data)}
   /** 세 칸이 나란한 글자 그림을 한 그림의 빨강, 초록, 파랑에 겹쳐 담는다 */
-  thirds(image,name){this.pour(image,[0,1,2].map(i=>[name,'rgb'[i],[i/3,0,1/3,1]]))}
+  thirds(image,name){if(image.data)return this.put(name,image.data);this.pour(image,[0,1,2].map(i=>[name,'rgb'[i],[i/3,0,1/3,1]]))}
   /** 셰이더를 한 점씩 미리 써 본다. 처음 쓰는 순간의 멈칫거림이 표지에서 끝나게 */
   warm(){const gl=this.gl;for(const n in UNIT)this.bind(UNIT[n],(this.textures[n]||this.textures[n+'0']||this.textures.fu).tex);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,1,1);for(const {p} of Object.values(this.programs)){gl.useProgram(p);gl.drawArrays(gl.TRIANGLES,0,3)}gl.disable(gl.SCISSOR_TEST)}
   /** 화면에 보이는 크기에 맞춰 그릴 크기를 정한다(재료 그림보다 크게는 그리지 않는다) */
@@ -172,8 +176,8 @@ class Scene{
   /** 이번에 보여 줄 덕담(0부터)과 끝 장면. 덕담 글씨만 새로 받는다 */
   async set(wish,bag,snag=false){this.asked=wish;await this.ready;const M=this.M,side=this.side;this.pictures=new Pictures(M,side==='p',bag,snag);this.still=null;const P=this.pictures;
     // 감을 땄던 자리를 되돌리고, 감 그림과 글자 자리를 준비한다
-    const [drop,greet]=await Promise.all(['drop','greet'].map(n=>this.image(n)));if(this.side!==side||this.pictures!==P)return;P.drop=drop;P.ink[2]=points(greet,M.greet);for(const k of this.picked||[])await this.pick(k);this.picked=new Set;
-    const two=await Promise.all(['a','b'].map(k=>this.image(wish+1+k)));if(this.side!==side||this.asked!==wish||this.pictures!==P)return;two.forEach((m,i)=>P.ink[i]=points(m,M.wish));if(this.wish!==wish+1)two.forEach((m,i)=>this.thirds(m,`wish${i+1}`));this.wish=wish+1}
+    const raw=this.raw,[drop,greet]=raw?[plain(raw.drop),raw.greet]:await Promise.all(['drop','greet'].map(n=>this.image(n)));if(this.side!==side||this.pictures!==P)return;P.drop=drop;P.ink[2]=points(greet,M.greet);for(const k of this.picked||[])await this.pick(k);this.picked=new Set;
+    const two=raw?raw.wishes[wish]:await Promise.all(['a','b'].map(k=>this.image(wish+1+k)));if(this.side!==side||this.asked!==wish||this.pictures!==P)return;two.forEach((m,i)=>P.ink[i]=points(m,M.wish));if(this.wish!==wish+1)two.forEach((m,i)=>this.thirds(m,`wish${i+1}`));this.wish=wish+1}
   sunAt(t){const M=this.M,k=1-(1-clamp((t-14.2)/7.6))**1.75;return[mix(M.SUN0[0],M.SUN1[0],k),mix(M.SUN0[1],M.SUN1[1],k)]}
   /** 화면의 (x,y)(0~1)를 누른다. 반응한 것의 이름과 번호를 돌려준다. pad는 손가락 여유(0~1, 너비 기준) */
   tap(x,y,t,pad){const P=this.pictures,hit=this.over(x,y,t,pad);if(!hit||!P.poke(hit,t))return null;if(hit[0]==='fruit')this.pick(hit[1]);return hit}
@@ -182,11 +186,14 @@ class Scene{
   age(d){this.pictures&&this.pictures.age(d)}
   calm(t){return this.pictures.calm(t)}
   /** 감이 달려 있던 자리를 빈 가지로 바꾼다. 따지 않은 감이면 원래대로 되돌린다 */
-  async pick(k){const P=this.pictures,M=this.M,gl=this.gl,names=['front','bare','tf','gran','hide','snow'],files=await Promise.all(names.map(n=>this.image(n)));if(P!==this.pictures||this.lost)return;if(k in P.touch.fruit)this.picked.add(k);
+  async pick(k){if(this.raw)return this.pickRaw(k);const P=this.pictures,M=this.M,gl=this.gl,names=['front','bare','tf','gran','hide','snow'],files=await Promise.all(names.map(n=>this.image(n)));if(P!==this.pictures||this.lost)return;if(k in P.touch.fruit)this.picked.add(k);
     const [x,y,R]=M.fruits[k],s=R+14,X=Math.max(0,Math.floor(x-s)),Y=Math.max(0,Math.floor(y-s-10)),w=Math.min(M.W,Math.ceil(x+s))-X,h=Math.ceil(y+s)-Y,read=(name,own,fill)=>{const g=sheet(w,h,true);g.drawImage(files[names.indexOf(name)],-X,-Y);
       if(fill)for(const n in P.touch.fruit){const [a,b,q]=M.fruits[n];g.save();g.beginPath();g.arc(a-X,b-Y,q+own,0,7);g.clip();fill(g);g.restore()}return g.getImageData(0,0,w,h).data};
     const send=(name,[r,G,b,a],color)=>{const o=new Uint8Array(w*h*4);for(let i=0;i<o.length;i+=4){o[i]=r[i];o[i+1]=G[i+(color?1:0)];o[i+2]=b[i+(color?2:0)];o[i+3]=a?a[i]:255}this.bind(UNIT[name],this.textures[name].tex);gl.texSubImage2D(gl.TEXTURE_2D,0,X,Y,w,h,gl.RGBA,gl.UNSIGNED_BYTE,o)};
     const front=read('front',12,g=>g.drawImage(files[1],-X,-Y));send('front',[front,front,front,read('tf')],true);send('grain',[read('gran'),read('hide'),read('snow',4,g=>{g.fillStyle='#000';g.fillRect(0,0,w,h)})]);this.still=null}
+  /** 셈한 재료에서: 딴 감이 달려 있던 자리마다 빈 가지 조각을 덮어 넘긴다 */
+  pickRaw(k){const {M,gl,raw}=this,P=this.pictures;if(this.lost)return;if(k in P.touch.fruit)this.picked.add(k);const {x:X,y:Y,w,h}=raw.bares[k],send=(name,o)=>{this.bind(UNIT[name],this.textures[name].tex);gl.texSubImage2D(gl.TEXTURE_2D,0,X,Y,w,h,gl.RGBA,gl.UNSIGNED_BYTE,o)},cut=a=>{const o=new Uint8Array(w*h*4);for(let v=0;v<h;v++)o.set(a.subarray(((Y+v)*M.W+X)*4,((Y+v)*M.W+X+w)*4),v*w*4);return o},front=cut(raw.front),grain=cut(raw.grain);
+    for(const n in P.touch.fruit){const [a,b,q]=M.fruits[n],s=raw.bares[n];for(let v=0;v<h;v++)for(let u=0;u<w;u++){const d=Math.hypot(X+u-a,Y+v-b),i=(v*w+u)*4,x=X+u-s.x,y=Y+v-s.y;if(d<q+4)grain[i+2]=0;if(d<q+12&&x>=0&&y>=0&&x<s.w&&y<s.h)front.set(s.data.subarray((y*s.w+x)*3,(y*s.w+x)*3+3),i)}}send('front',front);send('grain',grain);this.still=null}
   /** 눈송이 네모들. 한 번만 보내 두고 자리는 셰이더가 때로 셈한다 */
   flakes(){const gl=this.gl,d=[];for(const [x,y,v,h,z] of this.pictures.flakes)for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[-1,1],[1,-1],[1,1]])d.push(i,j,x,y,v,h,z);const o=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,o);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);return o}
   /** areas가 없으면 화면 전체를, 있으면 그 자리들만 투명한 바탕 위에 그린다(영상 위에 겹칠 때) */

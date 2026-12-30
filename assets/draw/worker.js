@@ -4,7 +4,7 @@ const reply=(id,work)=>Promise.resolve().then(work).then(value=>postMessage({id,
 const paint=()=>{const {t,areas}=next;next=null;scene.draw(t,areas);postMessage({k:'drawn',bytes:scene.textures?scene.memory().합:0})};
 const act={
   canvas({canvas}){scene=new Scene(canvas,name=>urls.paint[name.slice(6,7)]);scene.onlost=()=>postMessage({k:'lost'})},
-  load:({id,side})=>reply(id,()=>scene.load(side).then(()=>scene.M)),
+  load:({id,side,raw})=>reply(id,()=>scene.load(side,raw).then(()=>scene.M)),
   set:({id,wish,bag,snag})=>reply(id,()=>scene.set(wish,bag,snag).then(()=>scene.pictures.ink)),
   draw(m){scene.quality=m.quality;if(!next)requestAnimationFrame(paint);next=m},
   poke({hit,t}){const P=scene.pictures;P.sun=scene.sunAt(t);if(P.poke(hit,t)&&hit[0]==='fruit')scene.pick(hit[1])},
